@@ -1,7 +1,11 @@
+
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { Loader2 } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
 import {
   PageHeader,
   StatusBadge,
@@ -10,21 +14,50 @@ import {
   DeviceIcon,
   fmtDate,
 } from "@/components/shared";
-import { useStore } from "@/context/AppStore";
-import { categoryName } from "@/lib/sallihha";
+
+import { useFreelancerData } from "@/hooks/useFreelancerData";
 import { pageHead } from "@/lib/head";
 
 export const Route = createFileRoute("/freelancer/repairs/")({
-  head: () => pageHead("My Accepted Repairs", "Repairs assigned to you and their progress."),
+  head: () =>
+    pageHead(
+      "My Accepted Repairs",
+      "Repairs assigned to you and their progress."
+    ),
   component: Repairs,
 });
 
-/** FR-F4 — repairs assigned to the logged-in provider. */
 function Repairs() {
-  const { state, currentUser } = useStore();
+  const {
+    repairs: mine,
+    categoryName,
+    loading,
+    error,
+    retry,
+  } = useFreelancerData();
+
   const [tab, setTab] = useState("In Progress");
-  const mine = state.requests.filter((r) => r.assignedFreelancerId === currentUser.id);
+
   const list = mine.filter((r) => r.status === tab);
+
+  if (loading) {
+    return (
+      <div role="status" className="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground">
+        <Loader2 className="h-5 w-5 animate-spin" />
+        Loading repairs…
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <EmptyState
+        title="Unable to load repairs"
+        description={error.message}
+        action={<Button onClick={retry}>Try again</Button>}
+      />
+    );
+  }
 
   return (
     <>
@@ -32,20 +65,26 @@ function Repairs() {
         title="My Accepted Repairs"
         description="Update progress and record the final outcome for each repair."
       />
-      <Tabs value={tab} onValueChange={(v) => setTab(v)} className="mb-4">
-        <TabsList>
+
+      <Tabs value={tab} onValueChange={setTab} className="mb-4">
+        <TabsList className="flex-wrap">
           <TabsTrigger value="In Progress">
-            In progress ({mine.filter((r) => r.status === "In Progress").length})
+            In progress (
+            {mine.filter((r) => r.status === "In Progress").length})
           </TabsTrigger>
+
           <TabsTrigger value="Awaiting Customer Decision">
             Awaiting decision (
             {mine.filter((r) => r.status === "Awaiting Customer Decision").length})
           </TabsTrigger>
+
           <TabsTrigger value="Closed">
-            Closed ({mine.filter((r) => r.status === "Closed").length})
+            Closed (
+            {mine.filter((r) => r.status === "Closed").length})
           </TabsTrigger>
         </TabsList>
       </Tabs>
+
       {list.length === 0 ? (
         <EmptyState
           title={
@@ -60,8 +99,8 @@ function Repairs() {
       ) : (
         <div className="space-y-3">
           {list.map((r) => {
-            const c = categoryName(state, r.categoryId);
-            const customer = state.users.find((u) => u.id === r.customerId);
+            const c = categoryName(r.categoryId);
+
             return (
               <div
                 key={r.id}
@@ -70,14 +109,18 @@ function Repairs() {
                 <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-primary-soft text-primary">
                   <DeviceIcon category={c} className="h-5 w-5" />
                 </span>
+
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold">{r.title}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {r.deviceModel || c} · {r.id} · Customer: {customer.name}
+
+                  <p className="break-all text-xs text-muted-foreground">
+                    {r.deviceModel || c} · {r.id}
                   </p>
                 </div>
+
                 <div className="flex flex-wrap items-center gap-2">
                   <StatusBadge status={r.status} />
+
                   {r.status === "In Progress" ? (
                     <StageLabel stage={r.stage} />
                   ) : r.status === "Awaiting Customer Decision" ? (
@@ -85,18 +128,25 @@ function Repairs() {
                       Customer chooses the final outcome
                     </span>
                   ) : (
-                    <StatusBadge status={r.outcome} />
+                    r.outcome && <StatusBadge status={r.outcome} />
                   )}
+
                   {r.closedAt && (
-                    <span className="text-xs text-muted-foreground">{fmtDate(r.closedAt)}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {fmtDate(r.closedAt)}
+                    </span>
                   )}
                 </div>
+
                 <Button
                   size="sm"
                   variant={r.status === "In Progress" ? "default" : "outline"}
                   asChild
                 >
-                  <Link to="/freelancer/repairs/$id" params={{ id: r.id }}>
+                  <Link
+                    to="/freelancer/repairs/$id"
+                    params={{ id: r.id }}
+                  >
                     {r.status === "In Progress" ? "Manage repair" : "View"}
                   </Link>
                 </Button>
