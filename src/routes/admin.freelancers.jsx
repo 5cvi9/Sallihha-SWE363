@@ -1,25 +1,85 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+
+import {
+  createFileRoute,
+  Link,
+} from "@tanstack/react-router";
+
 import { useState } from "react";
+import { Loader2 } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { PageHeader, StatusBadge, RatingLine, Stars, initials } from "@/components/shared";
-import { useStore } from "@/context/AppStore";
-import { categoryName, freelancerRating } from "@/lib/sallihha";
+
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+
+import {
+  PageHeader,
+  StatusBadge,
+  RatingLine,
+  Stars,
+  initials,
+  EmptyState,
+  fmtDate,
+} from "@/components/shared";
+
+import { useAdminFreelancers } from "@/hooks/useAdminFreelancers";
 import { pageHead } from "@/lib/head";
 
 export const Route = createFileRoute("/admin/freelancers")({
   head: () =>
-    pageHead("Freelancer Profiles", "Review freelance repair provider profiles and services."),
+    pageHead(
+      "Freelancer Profiles",
+      "Review freelance repair provider profiles and services."
+    ),
+
   component: Freelancers,
 });
 
-/** FR-AD2 — no passwords or credentials are exposed. */
 function Freelancers() {
-  const { state } = useStore();
-  const [open, setOpen] = useState(null);
-  const list = state.users.filter((u) => u.role === "freelancer");
-  const reportsAbout = (id) =>
-    state.reports.filter((r) => r.targetId === id && r.status !== "Resolved").length;
+  const [selectedId, setSelectedId] = useState(null);
+
+  const {
+    freelancers,
+    categoryName,
+    loading,
+    error,
+    retry,
+  } = useAdminFreelancers();
+
+  const selected =
+    freelancers.find(
+      (freelancer) => freelancer.id === selectedId
+    ) ?? null;
+
+  if (loading) {
+    return (
+      <div
+        role="status"
+        className="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground"
+      >
+        <Loader2 className="h-5 w-5 animate-spin" />
+        Loading freelancer profiles…
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <EmptyState
+        title="Unable to load freelancer profiles"
+        description={error.message}
+        action={
+          <Button onClick={retry}>
+            Try again
+          </Button>
+        }
+      />
+    );
+  }
 
   return (
     <>
@@ -27,68 +87,218 @@ function Freelancers() {
         title="Freelancer Profiles & Services"
         description="Profile information, offered categories and public ratings."
       />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {list.map((f) => (
-          <div key={f.id} className="rounded-xl border bg-card p-4 shadow-sm">
-            <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-navy text-xs font-bold text-navy-foreground">
-                {initials(f.name)}
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-semibold">{f.name}</p>
-                <RatingLine {...freelancerRating(state, f.id)} />
+
+      {freelancers.length === 0 ? (
+        <EmptyState
+          title="No freelancer profiles found"
+          description="Registered repair providers will appear here."
+        />
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {freelancers.map((f) => (
+            <div
+              key={f.id}
+              className="rounded-xl border bg-card p-4 shadow-sm"
+            >
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-navy text-xs font-bold text-navy-foreground">
+                  {initials(f.name)}
+                </span>
+
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-semibold">
+                    {f.name}
+                  </p>
+
+                  <RatingLine
+                    average={f.averageRating ?? 0}
+                    count={f.ratingCount ?? 0}
+                  />
+                </div>
+
+                <StatusBadge status={f.status} />
               </div>
-              <StatusBadge status={f.status} />
-            </div>
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {(f.categoryIds ?? []).map((c) => (
-                <StatusBadge key={c} status={categoryName(state, c)} tone="teal" />
-              ))}
-            </div>
-            {reportsAbout(f.id) > 0 && (
-              <p className="mt-3 text-xs font-semibold text-destructive">
-                {reportsAbout(f.id)} open report(s)
+
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {(f.categoryIds ?? []).map((id) => (
+                  <StatusBadge
+                    key={id}
+                    status={categoryName(id)}
+                    tone="teal"
+                  />
+                ))}
+              </div>
+
+              <p className="mt-3 text-xs text-muted-foreground">
+                {f.requestCount ?? 0} assigned repairs
               </p>
-            )}
-            <Button size="sm" variant="outline" className="mt-4 w-full" onClick={() => setOpen(f)}>
-              View profile
-            </Button>
-          </div>
-        ))}
-      </div>
-      <Dialog open={!!open} onOpenChange={(o) => !o && setOpen(null)}>
-        <DialogContent>
+
+              {(f.unresolvedReports ?? 0) > 0 && (
+                <p className="mt-2 text-xs font-semibold text-destructive">
+                  {f.unresolvedReports} unresolved report(s)
+                </p>
+              )}
+
+              <Button
+                size="sm"
+                variant="outline"
+                className="mt-4 w-full"
+                onClick={() => setSelectedId(f.id)}
+              >
+                View profile
+              </Button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <Dialog
+        open={!!selectedId}
+        onOpenChange={(open) => {
+          if (!open) setSelectedId(null);
+        }}
+      >
+        <DialogContent className="max-h-[85vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>{open?.name}</DialogTitle>
+            <DialogTitle>
+              {selected?.name || "Freelancer profile"}
+            </DialogTitle>
           </DialogHeader>
-          {open && (
-            <div className="space-y-3 text-sm">
-              <p className="text-muted-foreground">{open.bio || "No bio."}</p>
-              <p>
-                {open.city} · {open.email} · {open.phone}
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {(open.categoryIds ?? []).map((c) => (
-                  <StatusBadge key={c} status={categoryName(state, c)} tone="teal" />
-                ))}
+
+          {selected ? (
+            <div className="space-y-4 text-sm">
+              <div className="flex items-center justify-between">
+                <RatingLine
+                  average={selected.averageRating ?? 0}
+                  count={selected.ratingCount ?? 0}
+                />
+
+                <StatusBadge status={selected.status} />
               </div>
-              <p className="font-semibold">Reviews</p>
-              {state.reviews
-                .filter((r) => r.freelancerId === open.id)
-                .map((r) => (
-                  <div key={r.id} className="rounded-lg bg-muted p-2">
-                    <Stars value={r.rating} /> <span>{r.text}</span>
+
+              <p className="text-muted-foreground">
+                {selected.bio || "No bio."}
+              </p>
+
+              <dl className="grid grid-cols-3 gap-2">
+                <dt className="text-muted-foreground">
+                  City
+                </dt>
+
+                <dd className="col-span-2">
+                  {selected.city || "—"}
+                </dd>
+
+                <dt className="text-muted-foreground">
+                  Email
+                </dt>
+
+                <dd className="col-span-2 break-all">
+                  {selected.email}
+                </dd>
+
+                <dt className="text-muted-foreground">
+                  Phone
+                </dt>
+
+                <dd className="col-span-2">
+                  {selected.phone || "—"}
+                </dd>
+
+                <dt className="text-muted-foreground">
+                  Assigned repairs
+                </dt>
+
+                <dd className="col-span-2">
+                  {selected.requestCount ?? 0}
+                </dd>
+
+                <dt className="text-muted-foreground">
+                  Unresolved reports
+                </dt>
+
+                <dd className="col-span-2">
+                  {selected.unresolvedReports ?? 0}
+                </dd>
+              </dl>
+
+              <div>
+                <p className="mb-2 font-semibold">
+                  Repair categories
+                </p>
+
+                <div className="flex flex-wrap gap-1.5">
+                  {(selected.categoryIds ?? []).map((id) => (
+                    <StatusBadge
+                      key={id}
+                      status={categoryName(id)}
+                      tone="teal"
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <p className="mb-2 font-semibold">
+                  Reviews ({selected.ratingCount ?? 0})
+                </p>
+
+                {(selected.reviews ?? []).length === 0 ? (
+                  <p className="text-muted-foreground">
+                    No reviews yet.
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    {selected.reviews.map((review) => (
+                      <div
+                        key={review.id}
+                        className="rounded-lg bg-muted p-3"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <Stars value={review.rating} />
+
+                          <span className="text-xs text-muted-foreground">
+                            {fmtDate(review.createdAt)}
+                          </span>
+                        </div>
+
+                        {review.text && (
+                          <p className="mt-2">
+                            {review.text}
+                          </p>
+                        )}
+                      </div>
+                    ))}
                   </div>
-                ))}
-              <div className="flex gap-2 pt-2">
-                <Button size="sm" variant="outline" asChild>
-                  <Link to="/admin/reports">Moderation queue</Link>
+                )}
+              </div>
+
+              <div className="flex flex-wrap gap-2 border-t pt-3">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  asChild
+                >
+                  <Link to="/admin/reports">
+                    Moderation queue
+                  </Link>
                 </Button>
-                <Button size="sm" variant="outline" asChild>
-                  <Link to="/admin/users">Manage account</Link>
+
+                <Button
+                  size="sm"
+                  variant="outline"
+                  asChild
+                >
+                  <Link to="/admin/users">
+                    Manage account
+                  </Link>
                 </Button>
               </div>
             </div>
+          ) : (
+            <p className="text-muted-foreground">
+              Freelancer profile is unavailable.
+            </p>
           )}
         </DialogContent>
       </Dialog>
