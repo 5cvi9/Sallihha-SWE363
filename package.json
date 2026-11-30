@@ -10,8 +10,10 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "test": "vitest run",
-    "test:watch": "vitest"
+    "test": "vitest run src/test",
+    "test:watch": "vitest src/test",
+    "test:backend": "npm --prefix server test",
+    "test:all": "npm test && npm run test:backend"
   },
   "overrides": {
     "rolldown": "1.2.1"
