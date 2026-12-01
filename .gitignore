@@ -156,3 +156,6 @@ src/routeTree.gen.ts
 
 # macOS system files
 .DS_Store
+
+# Backend uploaded files
+/server/uploads/

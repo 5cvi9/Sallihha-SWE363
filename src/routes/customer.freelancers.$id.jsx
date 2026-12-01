@@ -1,5 +1,6 @@
+import { ReportButton } from "@/components/ReportDialog";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { MapPin, Briefcase } from "lucide-react";
+import { MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   PageHeader,
@@ -12,9 +13,10 @@ import {
   initials,
 } from "@/components/shared";
 import { BackLink } from "@/components/layout/AppShell";
-import { ReportButton } from "@/components/ReportDialog";
-import { useStore } from "@/context/AppStore";
-import { categoryName, freelancerRating } from "@/lib/sallihha";
+import { useQuery } from "@tanstack/react-query";
+import { useAuth } from "@/context/AuthContext";
+import { customerApi } from "@/lib/sallihhaApi";
+import { requestDetailKeys } from "@/hooks/useRequestDetails";
 import { pageHead } from "@/lib/head";
 
 export const Route = createFileRoute("/customer/freelancers/$id")({
@@ -31,8 +33,14 @@ export const Route = createFileRoute("/customer/freelancers/$id")({
 function FreelancerProfile() {
   const { id } = Route.useParams();
   const { from } = Route.useSearch();
-  const { state } = useStore();
-  const f = state.users.find((u) => u.id === id && u.role === "freelancer");
+  const { currentUser, hydrated } = useAuth();
+  const enabled = hydrated && currentUser?.role === "customer";
+  const profileQuery = useQuery({
+    queryKey: requestDetailKeys.freelancer(currentUser?.id, id),
+    queryFn: async () => (await customerApi.getFreelancerProfile(id)).data.profile,
+    enabled, retry: false, staleTime: 0,
+  });
+  const f = profileQuery.data;
   const back = from ? (
     <Link
       to="/customer/requests/$id"
@@ -45,7 +53,13 @@ function FreelancerProfile() {
     <BackLink to="/customer/requests">My Repair Requests</BackLink>
   );
 
-  if (!f || f.status !== "Active")
+  if (!hydrated || (enabled && profileQuery.isPending)) return <>{back}<p role="status">Loading profile...</p></>;
+  if (!enabled) return null;
+  if (profileQuery.isError && profileQuery.error?.status !== 404) return (
+    <>{back}<EmptyState title="Unable to load profile" description={profileQuery.error.message}
+      action={<Button onClick={() => profileQuery.refetch()}>Try again</Button>} /></>
+  );
+  if (profileQuery.isError || !f)
     return (
       <>
         {back}
@@ -56,11 +70,9 @@ function FreelancerProfile() {
       </>
     );
 
-  const rating = freelancerRating(state, f.id);
-  const reviews = state.reviews.filter((r) => r.freelancerId === f.id);
-  const completed = state.requests.filter(
-    (r) => r.assignedFreelancerId === f.id && r.status === "Closed",
-  ).length;
+  const rating = f.rating;
+  const reviews = f.reviews ?? [];
+  const completed = f.closedRepairs;
 
   return (
     <>
@@ -69,11 +81,7 @@ function FreelancerProfile() {
         eyebrow="Repair provider"
         title={f.name}
         actions={
-          <ReportButton
-            targetType="user"
-            targetId={f.id}
-            targetLabel={`${f.name} (freelancer profile)`}
-          />
+          <ReportButton targetType="user" targetId={f.id} targetLabel={f.name} />
         }
       />
       <div className="grid gap-6 lg:grid-cols-3">
@@ -94,12 +102,6 @@ function FreelancerProfile() {
                 {f.city}
               </div>
             )}
-            {f.yearsExperience && (
-              <div className="flex items-center gap-2">
-                <Briefcase className="h-4 w-4 text-muted-foreground" aria-hidden />
-                {f.yearsExperience} years experience
-              </div>
-            )}
             <div className="text-muted-foreground">
               Member since {fmtDate(f.joinedAt)} · {completed} closed repairs
             </div>
@@ -112,8 +114,8 @@ function FreelancerProfile() {
             </p>
             <p className="mt-4 text-sm font-semibold">Repair categories</p>
             <div className="mt-2 flex flex-wrap gap-2">
-              {(f.categoryIds ?? []).map((c) => (
-                <StatusBadge key={c} status={categoryName(state, c)} tone="teal" />
+              {(f.categories ?? []).map((c) => (
+                <StatusBadge key={c.id} status={c.name} tone="teal" />
               ))}
             </div>
           </Panel>
@@ -130,14 +132,14 @@ function FreelancerProfile() {
               </div>
               <div className="flex-1 space-y-1.5">
                 {[5, 4, 3, 2, 1].map((n) => {
-                  const c = reviews.filter((r) => r.rating === n).length;
+                  const c = rating.distribution?.[n] ?? 0;
                   return (
                     <div key={n} className="flex items-center gap-2 text-xs">
                       <span className="w-8 text-muted-foreground">{n} ★</span>
                       <div className="h-2 flex-1 rounded-full bg-muted">
                         <div
                           className="h-2 rounded-full bg-star"
-                          style={{ width: `${reviews.length ? (c / reviews.length) * 100 : 0}%` }}
+                          style={{ width: `${rating.count ? (c / rating.count) * 100 : 0}%` }}
                         />
                       </div>
                       <span className="w-4 text-right text-muted-foreground">{c}</span>
@@ -160,7 +162,7 @@ function FreelancerProfile() {
                     </div>
                     {r.text && <p className="mt-1 text-sm">{r.text}</p>}
                     <p className="mt-1 text-xs text-muted-foreground">
-                      — {state.users.find((u) => u.id === r.customerId)?.name.split(" ")[0]}
+                      — Customer
                     </p>
                   </li>
                 ))}

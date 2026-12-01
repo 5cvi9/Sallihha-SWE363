@@ -260,3 +260,300 @@ artifacts/
 | Complete AI conversations and artifacts | Blackboard | `Team 17 SWE 363-F11 - Phase 4 - AI Evidence.zip`, with `conversations/` and `artifacts/`. |
 | This file (`AI_USAGE.md`) | GitHub repository root | Repository-level record of Phase 4 AI assistance and affected files. |
 | `README.md` | GitHub repository root | Project documentation; separate from the AI declaration requirements. |
+
+
+---
+
+## Phase 5 – Back-End
+
+**Project:** Sallihha — Electronic Device Repair Marketplace
+**Course:** SWE 363 — Web Engineering
+**Team:** 17
+**Milestone:** Phase 5 — Back-End Implementation
+**Evidence reference:** Phase 5 individual AI declarations and AI Evidence ZIP (Blackboard deliverables).
+
+### AI usage log
+
+All entries refer to the shared Phase 5 conversation C01. Artifact IDs identify the corresponding evidence groups.
+
+| ID | Member | Tool (model) | Purpose | Files affected |
+|---|---|---|---|---|
+| C01 | Lama | ChatGPT (GPT-6.2) | **A01** — Foundation | `server/package.json`; `server/package-lock.json`; `server/config/db.js`; `server/index.js`; `.gitignore`; `package.json`; `vite.config.js`; `server/.env.example` |
+| C01 | Lama | ChatGPT (GPT-6.2) | **A02** — Auth Models | `server/models/User.js`; `server/models/Session.js`; `server/models/ActivationToken.js`; `server/config/auth.js`; `server/config/cookie.js`; `server/utils/password.js`; `server/utils/token.js` |
+| C01 | Lama | ChatGPT (GPT-6.2) | **A03** — Auth Api | `server/services/authService.js`; `server/services/emailService.js`; `server/controllers/authController.js`; `server/routes/authRoutes.js`; `server/validators/authValidator.js` |
+| C01 | Lama | ChatGPT (GPT-6.2) | **A04** — Auth Client | `src/context/AuthContext.jsx`; `src/lib/api.js`; `src/lib/authApi.js`; `src/routes/login.jsx`; `src/routes/activate.jsx` |
+| C01 | Lama | ChatGPT (GPT-6.2) | **A05** — Registration | `src/routes/signup.jsx`; `src/routes/index.jsx`; `src/routes/demo.jsx` |
+| C01 | Lama | ChatGPT (GPT-6.2) | **A06** — Database Setup | `server/scripts/init-db.js`; `server/scripts/seed.js`; `server/tests/authorization.test.js`; `server/tests/models.test.js` |
+| C01 | Lama | ChatGPT (GPT-6.2) | **A07** — Documentation | `README.md`; `docs/README-Phase4.md` |
+| C01 | Lama | ChatGPT (GPT-6.2) | **A08** — Integration | `server/app.js`; `src/lib/sallihhaApi.js`; `src/routes/__root.jsx`; `src/components/layout/AppShell.jsx`; `src/context/AppStore.jsx` (removed) |
+| C01 | Lama | ChatGPT (GPT-6.2) | **A25** — Dependency Security | `package.json`; `package-lock.json` |
+| C01 | Norah | ChatGPT (GPT-6.2) | **A09** — Request Models | `server/models/RepairRequest.js`; `server/models/Category.js`; `server/controllers/categoryController.js`; `server/routes/categoryRoutes.js`; `server/services/categoryService.js` |
+| C01 | Norah | ChatGPT (GPT-6.2) | **A10** — Request Api | `server/services/requestService.js`; `server/validators/requestValidator.js`; `server/controllers/requestController.js`; `server/routes/requestRoutes.js` |
+| C01 | Norah | ChatGPT (GPT-6.2) | **A11** — Photo Upload | `server/config/upload.js`; `server/middleware/uploadPhotos.js`; `server/utils/photoStorage.js`; `src/lib/head.js` |
+| C01 | Norah | ChatGPT (GPT-6.2) | **A12** — Customer Ui | `src/hooks/useCustomerData.js`; `src/routes/customer.index.jsx`; `src/routes/customer.history.jsx`; `src/routes/customer.requests.index.jsx`; `src/routes/customer.requests.new.jsx` |
+| C01 | Norah | ChatGPT (GPT-6.2) | **A13** — Request Details | `src/hooks/useRequestDetails.js`; `src/routes/customer.requests.$id.jsx`; `src/routes/customer.freelancers.$id.jsx`; `server/models/Review.js`; `server/controllers/reviewController.js`; `server/routes/reviewRoutes.js`; `server/services/reviewService.js`; `server/validators/reviewValidator.js` |
+| C01 | Norah | ChatGPT (GPT-6.2) | **A14** — Freelancer Api | `server/services/freelancerService.js`; `server/validators/profileValidator.js`; `server/controllers/freelancerController.js`; `server/routes/freelancerRoutes.js` |
+| C01 | Norah | ChatGPT (GPT-6.2) | **A15** — Freelancer Ui | `src/hooks/useFreelancerData.js`; `src/routes/freelancer.index.jsx`; `src/routes/freelancer.profile.jsx`; `src/routes/freelancer.requests.index.jsx`; `src/routes/freelancer.requests.$id.jsx` |
+| C01 | Norah | ChatGPT (GPT-6.2) | **A16** — Offers | `server/models/Offer.js`; `server/services/offerService.js`; `server/validators/offerValidator.js`; `server/controllers/offerController.js`; `server/routes/offerRoutes.js`; `src/routes/freelancer.offers.jsx` |
+| C01 | Joud | ChatGPT (GPT-6.2) | **A17** — Repair Review | `server/services/repairService.js`; `server/validators/repairValidator.js`; `server/controllers/repairController.js` |
+| C01 | Joud | ChatGPT (GPT-6.2) | **A18** — Repair Ui | `src/routes/freelancer.repairs.index.jsx`; `src/routes/freelancer.repairs.$id.jsx` |
+| C01 | Joud | ChatGPT (GPT-6.2) | **A19** — Admin Api | `server/controllers/adminController.js`; `server/routes/adminRoutes.js`; `server/services/adminService.js`; `server/validators/adminValidator.js`; `server/models/AuditLog.js`; `server/services/auditService.js` |
+| C01 | Joud | ChatGPT (GPT-6.2) | **A20** — Admin Ui | `src/hooks/useAdminData.js`; `src/routes/admin.index.jsx`; `src/routes/admin.users.jsx`; `src/hooks/useAdminCategories.js`; `src/hooks/useAdminFreelancers.js`; `src/routes/admin.categories.jsx`; `src/routes/admin.freelancers.jsx` |
+| C01 | Joud | ChatGPT (GPT-6.2) | **A21** — Reports Api | `server/models/Report.js`; `server/controllers/reportController.js`; `server/routes/reportRoutes.js`; `server/services/reportService.js`; `server/validators/reportValidator.js`; `server/config/evidence.js`; `server/middleware/uploadEvidence.js`; `server/utils/evidenceStorage.js` |
+| C01 | Joud | ChatGPT (GPT-6.2) | **A22** — Reports Ui | `src/components/ReportDialog.jsx`; `src/hooks/useAdminReports.js`; `src/routes/admin.reports.jsx` |
+| C01 | Joud | ChatGPT (GPT-6.2) | **A23** — Notifications | `server/models/Notification.js`; `server/controllers/notificationController.js`; `server/routes/notificationRoutes.js`; `server/services/notificationService.js`; `src/hooks/useNotifications.js`; `src/components/NotificationBell.jsx` |
+| C01 | Joud | ChatGPT (GPT-6.2) | **A24** — Security | `server/middleware/authenticate.js`; `server/middleware/authorize.js`; `server/middleware/csrfProtection.js`; `server/middleware/rateLimiter.js`; `server/middleware/errorHandler.js`; `server/middleware/notFound.js`; `server/utils/AppError.js` |
+
+No AI used: None; all three members participated in the shared AI-assisted workflow.
+
+### 1. Scope and disclosure approach
+
+Phase 5 involved AI-assisted planning, implementation, debugging, integration, testing, dependency remediation and documentation. ChatGPT (GPT-6.2) supplied technical explanations, code drafts, commands and proposed revisions. The team applied changes in its own development environment and returned terminal output and browser observations for review. The project transitioned from browser-local prototype state to an Express API backed by MongoDB, while retaining the existing React/TanStack interface.
+
+The Phase 5 evidence identifiers are scoped to this milestone and do not replace the Phase 4 identifiers above. Artifact groups follow the agreed Git contribution allocation. A member's branch or push establishes a repository responsibility, not proof that the member personally authored a prompt or every line of code. Shared AI-assisted development and subsequent file allocation must be disclosed accurately in each individual declaration.
+
+### 2. AI tools and conversations
+
+| Evidence ID | Custodian | Tool / model | Purpose | Evidence location |
+|---|---|---|---|---|
+| C01 | Lama, Norah and Joud — shared team conversation; Lama is the export custodian | ChatGPT (GPT-6.2) | Phase 5 planning, code generation, debugging, integration, Git guidance, verification and documentation | `conversations/C01_Lama_ChatGPT_Phase5_SWE363.md` |
+
+C01 is the shared Phase 5 conversation used by all three team members, as confirmed by the team. The filename retains the export custodian's name to match the evidence register. All 25 artifact groups reference C01 and ChatGPT (GPT-6.2). Shared use does not establish who typed each individual prompt. The initial recommendation to use Cursor was not adopted; the team chose ChatGPT. The conversation export includes references to images and attachments, which are distinct from the text export itself.
+
+### 3. Artifact register — exact affected files
+
+The following register identifies the Phase 5 evidence groups (A01–A25). The tool for the recorded source conversation is ChatGPT (GPT-6.2). C01 references the shared source of AI assistance for all three members. Original AI outputs and final edited versions must be preserved separately; missing originals must not be reconstructed and presented as historical evidence.
+
+#### 3.1 Lama
+
+| ID | Topic | Source files / paths | Evidence folder |
+|---|---|---|---|
+| **A01** | Foundation | `server/package.json`; `server/package-lock.json`; `server/config/db.js`; `server/index.js`; `.gitignore`; `package.json`; `vite.config.js`; `server/.env.example` | `artifacts/A01_Lama_ChatGPT_foundation/` |
+| **A02** | Auth Models | `server/models/User.js`; `server/models/Session.js`; `server/models/ActivationToken.js`; `server/config/auth.js`; `server/config/cookie.js`; `server/utils/password.js`; `server/utils/token.js` | `artifacts/A02_Lama_ChatGPT_auth-models/` |
+| **A03** | Auth Api | `server/services/authService.js`; `server/services/emailService.js`; `server/controllers/authController.js`; `server/routes/authRoutes.js`; `server/validators/authValidator.js` | `artifacts/A03_Lama_ChatGPT_auth-api/` |
+| **A04** | Auth Client | `src/context/AuthContext.jsx`; `src/lib/api.js`; `src/lib/authApi.js`; `src/routes/login.jsx`; `src/routes/activate.jsx` | `artifacts/A04_Lama_ChatGPT_auth-client/` |
+| **A05** | Registration | `src/routes/signup.jsx`; `src/routes/index.jsx`; `src/routes/demo.jsx` | `artifacts/A05_Lama_ChatGPT_registration/` |
+| **A06** | Database Setup | `server/scripts/init-db.js`; `server/scripts/seed.js`; `server/tests/authorization.test.js`; `server/tests/models.test.js` | `artifacts/A06_Lama_ChatGPT_database-setup/` |
+| **A07** | Documentation | `README.md`; `docs/README-Phase4.md` | `artifacts/A07_Lama_ChatGPT_documentation/` |
+| **A08** | Integration | `server/app.js`; `src/lib/sallihhaApi.js`; `src/routes/__root.jsx`; `src/components/layout/AppShell.jsx`; `src/context/AppStore.jsx` (removed) | `artifacts/A08_Lama_ChatGPT_integration/` |
+| **A25** | Dependency Security | `package.json`; `package-lock.json` | `artifacts/A25_Lama_ChatGPT_dependency-security/` |
+
+#### 3.2 Norah
+
+| ID | Topic | Source files / paths | Evidence folder |
+|---|---|---|---|
+| **A09** | Request Models | `server/models/RepairRequest.js`; `server/models/Category.js`; `server/controllers/categoryController.js`; `server/routes/categoryRoutes.js`; `server/services/categoryService.js` | `artifacts/A09_Norah_ChatGPT_request-models/` |
+| **A10** | Request Api | `server/services/requestService.js`; `server/validators/requestValidator.js`; `server/controllers/requestController.js`; `server/routes/requestRoutes.js` | `artifacts/A10_Norah_ChatGPT_request-api/` |
+| **A11** | Photo Upload | `server/config/upload.js`; `server/middleware/uploadPhotos.js`; `server/utils/photoStorage.js`; `src/lib/head.js` | `artifacts/A11_Norah_ChatGPT_photo-upload/` |
+| **A12** | Customer Ui | `src/hooks/useCustomerData.js`; `src/routes/customer.index.jsx`; `src/routes/customer.history.jsx`; `src/routes/customer.requests.index.jsx`; `src/routes/customer.requests.new.jsx` | `artifacts/A12_Norah_ChatGPT_customer-ui/` |
+| **A13** | Request Details | `src/hooks/useRequestDetails.js`; `src/routes/customer.requests.$id.jsx`; `src/routes/customer.freelancers.$id.jsx`; `server/models/Review.js`; `server/controllers/reviewController.js`; `server/routes/reviewRoutes.js`; `server/services/reviewService.js`; `server/validators/reviewValidator.js` | `artifacts/A13_Norah_ChatGPT_request-details/` |
+| **A14** | Freelancer Api | `server/services/freelancerService.js`; `server/validators/profileValidator.js`; `server/controllers/freelancerController.js`; `server/routes/freelancerRoutes.js` | `artifacts/A14_Norah_ChatGPT_freelancer-api/` |
+| **A15** | Freelancer Ui | `src/hooks/useFreelancerData.js`; `src/routes/freelancer.index.jsx`; `src/routes/freelancer.profile.jsx`; `src/routes/freelancer.requests.index.jsx`; `src/routes/freelancer.requests.$id.jsx` | `artifacts/A15_Norah_ChatGPT_freelancer-ui/` |
+| **A16** | Offers | `server/models/Offer.js`; `server/services/offerService.js`; `server/validators/offerValidator.js`; `server/controllers/offerController.js`; `server/routes/offerRoutes.js`; `src/routes/freelancer.offers.jsx` | `artifacts/A16_Norah_ChatGPT_offers/` |
+
+#### 3.3 Joud
+
+| ID | Topic | Source files / paths | Evidence folder |
+|---|---|---|---|
+| **A17** | Repair Review | `server/services/repairService.js`; `server/validators/repairValidator.js`; `server/controllers/repairController.js` | `artifacts/A17_Joud_ChatGPT_repair-review/` |
+| **A18** | Repair Ui | `src/routes/freelancer.repairs.index.jsx`; `src/routes/freelancer.repairs.$id.jsx` | `artifacts/A18_Joud_ChatGPT_repair-ui/` |
+| **A19** | Admin Api | `server/controllers/adminController.js`; `server/routes/adminRoutes.js`; `server/services/adminService.js`; `server/validators/adminValidator.js`; `server/models/AuditLog.js`; `server/services/auditService.js` | `artifacts/A19_Joud_ChatGPT_admin-api/` |
+| **A20** | Admin Ui | `src/hooks/useAdminData.js`; `src/routes/admin.index.jsx`; `src/routes/admin.users.jsx`; `src/hooks/useAdminCategories.js`; `src/hooks/useAdminFreelancers.js`; `src/routes/admin.categories.jsx`; `src/routes/admin.freelancers.jsx` | `artifacts/A20_Joud_ChatGPT_admin-ui/` |
+| **A21** | Reports Api | `server/models/Report.js`; `server/controllers/reportController.js`; `server/routes/reportRoutes.js`; `server/services/reportService.js`; `server/validators/reportValidator.js`; `server/config/evidence.js`; `server/middleware/uploadEvidence.js`; `server/utils/evidenceStorage.js` | `artifacts/A21_Joud_ChatGPT_reports-api/` |
+| **A22** | Reports Ui | `src/components/ReportDialog.jsx`; `src/hooks/useAdminReports.js`; `src/routes/admin.reports.jsx` | `artifacts/A22_Joud_ChatGPT_reports-ui/` |
+| **A23** | Notifications | `server/models/Notification.js`; `server/controllers/notificationController.js`; `server/routes/notificationRoutes.js`; `server/services/notificationService.js`; `src/hooks/useNotifications.js`; `src/components/NotificationBell.jsx` | `artifacts/A23_Joud_ChatGPT_notifications/` |
+| **A24** | Security | `server/middleware/authenticate.js`; `server/middleware/authorize.js`; `server/middleware/csrfProtection.js`; `server/middleware/rateLimiter.js`; `server/middleware/errorHandler.js`; `server/middleware/notFound.js`; `server/utils/AppError.js` | `artifacts/A24_Joud_ChatGPT_security/` |
+
+### 4. Per-artifact explanation of AI involvement and integration context
+
+#### A01 — Backend foundation (Lama)
+
+AI proposed a separate Express server rather than replacing the TanStack SSR entry. Guidance covered dependencies, environment templates, database connection and startup. The initial port 5000 was changed to 5001 during troubleshooting; the team ultimately used local MongoDB rather than the initially proposed Atlas setup.
+
+#### A02 — Authentication models (Lama)
+
+Assistance covered user, session and activation-token schemas, password hashing, token utilities and cookie configuration. These components replace the prototype authentication mechanism. Model and authorization tests provide partial verification, not a complete security assessment.
+
+#### A03 — Authentication API (Lama)
+
+AI-assisted drafts and revisions covered authentication services, email delivery, controllers, routes and input validation. The recorded browser checks later exercised registration, activation and login.
+
+#### A04 — Authentication client (Lama)
+
+Guidance connected frontend session state and API calls to the backend. Login and activation routes were integrated with the shared authentication context; role dashboards were observed working.
+
+#### A05 — Registration and public pages (Lama)
+
+Assistance covered signup, landing and demo navigation. A final comparison identified a formatting-only change in the signup password visibility label. A new account was registered and activated during manual verification.
+
+#### A06 — Database scripts and tests (Lama)
+
+AI provided database initialization, seeding and automated test guidance. Two script files were initially committed empty and subsequently restored from the integrated source. The model suite uses the separate local sallihha_test database.
+
+#### A07 — Documentation (Lama)
+
+AI produced README drafts, including an expanded technical reference. The Phase 4 README was archived separately. Documentation must reflect observed results rather than anticipated test outcomes.
+
+#### A08 — Final integration (Lama)
+
+AI helped connect API routes, shared frontend services and providers, and remove the legacy AppStore. The deletion is a recorded integration change even though it has no final file snapshot. The team compared source trees and checked remaining references before building.
+
+#### A09 — Request and category models (Norah)
+
+Assistance addressed persistent repair requests and category data, schema design and category retrieval. The model tests cover category validation and uniqueness.
+
+#### A10 — Request API (Norah)
+
+Guidance covered request creation, retrieval and validation through modular services, controllers and routes. A customer created a repair request in the manual workflow.
+
+#### A11 — Photo upload (Norah)
+
+Assistance addressed upload configuration, middleware and storage helpers. Repair photo upload and retrieval were observed; this does not establish every file-validation or access-control edge case.
+
+#### A12 — Customer UI (Norah)
+
+AI-assisted integration connected customer pages and data hooks to persistent API data. Dashboard, request creation and request listing were exercised in the browser.
+
+#### A13 — Request details and reviews (Norah)
+
+Assistance covered request detail retrieval, freelancer information and review persistence. A review was submitted after completion; automated tests cover rating bounds and review uniqueness.
+
+#### A14 — Freelancer API (Norah)
+
+Guidance covered freelancer profile retrieval and updates and profile validation. The integrated workflow exercised freelancer access and request discovery; not every profile mutation was independently verified.
+
+#### A15 — Freelancer UI (Norah)
+
+Assistance connected freelancer pages and data hooks to backend data. The manual workflow included matching requests and viewing request details.
+
+#### A16 — Offer management (Norah)
+
+AI-assisted implementation covered offer persistence, validation and lifecycle operations. Manual testing exercised submission and acceptance; automated model tests covered negative prices, duplicate pending offers, resubmission and accepted-offer uniqueness.
+
+#### A17 — Repair lifecycle API (Joud)
+
+Guidance covered repair progress, state transitions and outcome recording. The successful repair path was observed; alternative unrepairable-device outcomes were not fully verified.
+
+#### A18 — Repair UI (Joud)
+
+Assistance connected accepted repairs and repair-detail interfaces to the backend. The manual workflow progressed through diagnosis, repair and pickup to completion.
+
+#### A19 — Admin API (Joud)
+
+AI-assisted work covered administrative services, routes, validation and audit records. Administrative authorization was tested, but the audit does not establish that every administrative mutation was exercised.
+
+#### A20 — Admin UI (Joud)
+
+Guidance connected dashboard, users, categories and freelancer pages to backend data. The team observed administrative screens and category creation/deactivation.
+
+#### A21 — Reports API (Joud)
+
+Assistance addressed report persistence, validation and evidence storage. Report submission and resolution were observed; the new report attachment path was not verified in the final manual round.
+
+#### A22 — Reports UI (Joud)
+
+AI helped integrate report submission and moderation interfaces. A simulated report was submitted and resolved by an administrator.
+
+#### A23 — Notifications (Joud)
+
+Guidance covered notification persistence, retrieval and polling. Notifications were observed during offer and repair workflows; delivery timing was not benchmarked.
+
+#### A24 — Security middleware (Joud)
+
+Assistance covered authentication, authorization, origin checks, rate limits and error handling. Nine authorization tests passed; these tests do not constitute penetration testing.
+
+#### A25 — Dependency security (Lama)
+
+AI guided separate upgrades of Vite 8.1.5 to 8.4.0 and Zod 3.25.76 to 4.6.7 instead of a forced bulk audit fix. The team searched for direct Zod use, upgraded dependencies, reran builds and tests, and merged PR #59.
+
+### 5. Human review, corrections and Git integration
+
+The recorded workflow involved copying selected source files, checking staged paths, committing related changes, opening pull requests into `phase5/staging`, and checking the merged source before release. AI suggestions were not treated as proof of correctness. The team performed the actual terminal and browser operations.
+
+| Case | Observed issue | Review and correction |
+|---|---|---|
+| Server startup | Port conflicts on 3000 and 5001 | Identified listening processes and restarted the intended application. |
+| Storage capacity | Initial rsync failed with no space left on device | Freed local space and repeated the transfer. |
+| Missing database branch | Scripts and tests absent from integration tree | Checked Git trees and merged PR #57. |
+| Empty scripts | Initialization and seed files contained zero lines | Restored their contents; checked 57 and 157 lines and reviewed formatting differences; correction `49f28fd`. |
+| Source comparison | Several files differed byte-for-byte | Reviewed whitespace-insensitive differences and the signup template-literal change instead of blindly overwriting shared files. |
+| Email activation | Initial activation email was not observed; duplicate Mailpit listeners and a backend port conflict were reported | Reviewed local SMTP configuration and service processes; later screenshots showed successful activation and login. |
+| Dependency audit | Two high-severity findings involving Vite and Zod | Applied separate upgrades, reran regression tests and obtained zero reported findings. |
+| Evidence branch | Staged screenshots carried over during a branch switch | Saved them in the documentation branch separately from dependency changes. |
+
+Relevant repository records include PR #56 (README), PR #57 (database setup), PR #58 (final integration), and PR #59 (dependency remediation). The security commits are `983a41c` and `938b66f`; the staging merge is `7471010`. Testing screenshots were committed locally as `27e7efa`. These records distinguish repository integration from individual AI interaction. Final release merges and documentation submission are not asserted as completed here.
+
+### 6. Verification results and limits
+
+The final recorded regression run on 1 December 2026, after the dependency updates, reported:
+
+| Verification | Observed result |
+|---|---|
+| Vite client production build | Passed, 892 ms |
+| Vite SSR production build | Passed, 474 ms |
+| Frontend authentication tests | 9/9 |
+| Frontend business-logic tests | 18/18 |
+| Frontend routing tests | 1/1 |
+| Backend authorization tests | 9/9 |
+| Backend model tests | 14/14 |
+| Total automated tests | **51/51 passed** |
+| Frontend npm audit | 0 reported vulnerabilities |
+| Backend npm audit | 0 reported vulnerabilities |
+
+The build still emitted a non-blocking `vite-tsconfig-paths` notice. Manual testing before the dependency upgrades covered the three role portals, registration and activation, repair request creation, repair photos, offer submission and acceptance, successful repair completion, reviews, notifications, category creation/deactivation and report resolution. A separate post-upgrade browser smoke check is not established by the automated regression log.
+
+These are project-level results, not claims that each member personally ran every test. Report attachment upload, account suspension/reactivation, alternative unrepairable-device outcomes, complete endpoint-by-endpoint API testing, concurrency under load and measurable performance/accessibility targets are not established by the supplied final verification. Zero npm audit findings is not a guarantee of overall application security.
+
+### 7. Evidence organization and submission mapping
+
+The Phase 5 evidence archive is separate from the GitHub repository. The course naming convention is:
+
+`Team 17 SWE 363-F11 - Phase 5 - AI Evidence.zip`
+
+The evidence format consists of `conversations/` and `artifacts/` with the identifiers listed above. The course requires full conversations, including unsuccessful attempts, and actual AI-produced intermediate outputs alongside final versions. Redaction is restricted to secrets and personal data, marked `[REDACTED]`. Partial extracts are distinguished from complete original files.
+
+| Item | Destination |
+|---|---|
+| Signed individual declarations and matching usage logs | Blackboard — `Team 17 SWE 363-F11 - Phase 5 - AI Declaration.pdf` |
+| Full conversations and original/final artifacts | Blackboard — Phase 5 AI Evidence ZIP |
+| This appended AI usage record | GitHub — `AI_USAGE.md` |
+| Technical documentation | GitHub — `README.md` |
+| Application testing evidence | GitHub — `docs/testing/phase5/` |
+
+### 8. Git contribution traceability and usage log
+
+The recorded Phase 5 feature history spans 30 November–1 December 2026 and includes 25 merged pull requests (#35–#59) into `phase5/staging`. The following register maps all 25 artifact groups to the supplied commit subjects and branch names. The subjects are reproduced without the repeated AI-assistance suffix for readability; Lama's listed non-merge commits explicitly carry `(Assisted by ChatGPT GPT-6.2)`. Norah and Joud's commit subjects do not contain that suffix, but their use of the shared conversation is disclosed here. The history records 58 non-merge feature commits in these PRs (16 Norah, 16 Joud, 26 Lama), excluding merge commits and subsequent documentation work.
+
+| Artifact | Conversation | Member | Pull request / branch | Recorded commit subjects |
+|---|---|---|---|---|
+| A09 | C01 | Norah | [#35](https://github.com/5cvi9/Sallihha-SWE363/pull/35) — `feature/norah-phase5-request-models` | add request and category models; implement category lookup API |
+| A10 | C01 | Norah | [#36](https://github.com/5cvi9/Sallihha-SWE363/pull/36) — `feature/norah-phase5-request-api` | implement request service; expose request endpoints |
+| A11 | C01 | Norah | [#37](https://github.com/5cvi9/Sallihha-SWE363/pull/37) — `feature/norah-phase5-photo-upload` | configure photo validation; store uploaded photos |
+| A12 | C01 | Norah | [#38](https://github.com/5cvi9/Sallihha-SWE363/pull/38) — `feature/norah-phase5-customer-ui` | connect customer dashboard and history; integrate request listing and creation |
+| A13 | C01 | Norah | [#39](https://github.com/5cvi9/Sallihha-SWE363/pull/39) — `feature/norah-phase5-request-details` | connect request detail data; integrate freelancer profile and review API |
+| A14 | C01 | Norah | [#40](https://github.com/5cvi9/Sallihha-SWE363/pull/40) — `feature/norah-phase5-freelancer-api` | implement freelancer service and validation; expose freelancer endpoints |
+| A15 | C01 | Norah | [#41](https://github.com/5cvi9/Sallihha-SWE363/pull/41) — `feature/norah-phase5-freelancer-ui` | connect freelancer dashboard and profile; integrate matching requests |
+| A16 | C01 | Norah | [#42](https://github.com/5cvi9/Sallihha-SWE363/pull/42) — `feature/norah-phase5-offers` | implement offer model and service; connect offer endpoints and interface |
+| A17 | C01 | Joud | [#43](https://github.com/5cvi9/Sallihha-SWE363/pull/43) — `feature/joud-phase5-repair-review` | implement repair progress service; expose repair controller |
+| A18 | C01 | Joud | [#44](https://github.com/5cvi9/Sallihha-SWE363/pull/44) — `feature/joud-phase5-repair-ui` | integrate active repair list; integrate repair detail workflow |
+| A19 | C01 | Joud | [#45](https://github.com/5cvi9/Sallihha-SWE363/pull/45) — `feature/joud-phase5-admin-api` | implement admin operations; record administrative audit logs |
+| A20 | C01 | Joud | [#46](https://github.com/5cvi9/Sallihha-SWE363/pull/46) — `feature/joud-phase5-admin-ui` | integrate admin dashboard and users; integrate categories and freelancers |
+| A21 | C01 | Joud | [#47](https://github.com/5cvi9/Sallihha-SWE363/pull/47) — `feature/joud-phase5-reports-api` | implement report submission API; validate and store report evidence |
+| A22 | C01 | Joud | [#48](https://github.com/5cvi9/Sallihha-SWE363/pull/48) — `feature/joud-phase5-reports-ui` | integrate report submission dialog; integrate report moderation interface |
+| A23 | C01 | Joud | [#49](https://github.com/5cvi9/Sallihha-SWE363/pull/49) — `feature/joud-phase5-notifications` | implement notification persistence and endpoints; integrate notification polling and bell |
+| A24 | C01 | Joud | [#50](https://github.com/5cvi9/Sallihha-SWE363/pull/50) — `feature/joud-phase5-security` | enforce access and origin checks; handle API errors and rate limits |
+| A01 | C01 | Lama | [#51](https://github.com/5cvi9/Sallihha-SWE363/pull/51) — `feature/lama-phase5-foundation` | configure backend dependencies; configure database connection and server startup; configure frontend and backend development tooling; configure environment template and git exclusions |
+| A02 | C01 | Lama | [#52](https://github.com/5cvi9/Sallihha-SWE363/pull/52) — `feature/lama-phase5-auth-models` | implement user account model and validation; implement session and account activation models; configure authentication security and token utilities |
+| A03 | C01 | Lama | [#53](https://github.com/5cvi9/Sallihha-SWE363/pull/53) — `feature/lama-phase5-auth-api` | implement authentication and session management service; implement email delivery and account activation service; implement authentication endpoints and input validation |
+| A04 | C01 | Lama | [#54](https://github.com/5cvi9/Sallihha-SWE363/pull/54) — `feature/lama-phase5-auth-client` | implement frontend authentication context and session management; implement API client and authentication endpoints integration; integrate login and account activation pages with backend API |
+| A05 | C01 | Lama | [#55](https://github.com/5cvi9/Sallihha-SWE363/pull/55) — `feature/lama-phase5-registration` | integrate user registration form with backend API; integrate landing page with authenticated user navigation; update demo page for backend authentication integration |
+| A07 | C01 | Lama | [#56](https://github.com/5cvi9/Sallihha-SWE363/pull/56) — `feature/lama-phase5-documentation` | docs: add comprehensive Phase 5 technical documentation and preserve Phase 4 archive |
+| A06 | C01 | Lama | [#57](https://github.com/5cvi9/Sallihha-SWE363/pull/57) — `feature/lama-phase5-database-setup` | implement database initialization and index setup; implement demo account seeding with secure password configuration; add backend authorization and database model tests |
+| A08 | C01 | Lama | [#58](https://github.com/5cvi9/Sallihha-SWE363/pull/58) — `feature/lama-phase5-integration` | integrate backend API routes middleware and health check; integrate shared frontend API client and application layout; integrate application providers and remove legacy AppStore; fix: restore database initialization and seeding script contents |
+| A25 | C01 | Lama | [#59](https://github.com/5cvi9/Sallihha-SWE363/pull/59) — `fix/lama-phase5-dependency-security` | fix: upgrade Vite to resolve security vulnerabilities; fix: upgrade Zod to resolve validation security vulnerability |
+
+The Git allocation identifies the member responsible for committing and integrating the corresponding feature group. The implementation was developed collaboratively with shared AI assistance before the final file allocation and push sequence. Commit timestamps and authorship therefore describe repository activity rather than independently establishing who originally wrote each line.
+
+### 9. Evidence integrity and academic responsibility
+
+The shared conversation is the primary record of AI interaction. Original outputs, intermediate revisions and final repository versions serve different evidentiary purposes. The artifact register identifies associated file groups and does not certify that every historical standalone AI output is recoverable. The signed individual declarations and Blackboard evidence archive are separate submission components. The team retains responsibility for explaining, reviewing and validating AI-assisted code. This repository record also discloses AI assistance in preparing the README, testing evidence and this AI usage register itself.
