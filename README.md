@@ -1,1264 +1,1302 @@
+<p align="center">
+  <img src="src/assets/logo.png" alt="Sallihha logo" width="160" />
+</p>
 
-# Sallihha — Electronic Device Repair Marketplace
+# Sallihha | Electronic Device Repair Marketplace
 
-**SWE 363 — Web Engineering**  
-**Phase 4: Front-End Development**  
-**Team 17 | Section F11**
+**From repair request to responsible outcome.**
 
-## 1. Project Overview
+![Phase](https://img.shields.io/badge/Milestone-Phase%205-087E83) ![React](https://img.shields.io/badge/React-19-149ECA) ![Express](https://img.shields.io/badge/Express-5-333333) ![MongoDB](https://img.shields.io/badge/Database-MongoDB-47A248)
 
-Sallihha (صلّحها) is a web-based electronic device repair marketplace that connects customers seeking repair services with independent freelance technicians.
+**SWE 363 — Web Engineering · Team 17 · Section F11**  
+**Phase 5 — Full-Stack Integration**
+git add -- README.md docs/README-Phase4.md
+git status --short
+git diff --cached --stat
+## Table of contents
 
-The platform provides a structured repair process, allowing customers to submit repair requests, compare offers from freelancers, monitor repair progress, and manage repair outcomes. Freelancers can browse available repair opportunities, submit offers, and manage accepted repairs. Administrators can oversee platform activity, manage users and repair categories, and moderate reports.
+- [Overview and objectives](#1-overview-and-objectives)
+- [User roles and features](#2-user-roles-and-features)
+- [Repair lifecycle](#3-repair-lifecycle)
+- [Architecture and technology](#4-architecture-and-technology)
+- [Database design](#5-database-design)
+- [REST API reference](#6-rest-api-reference)
+- [Authentication and security](#7-authentication-and-security)
+- [Installation and configuration](#8-installation-and-configuration)
+- [Using the application](#9-using-the-application)
+- [Project structure](#10-project-structure)
+- [Testing and verification](#11-testing-and-verification)
+- [Troubleshooting](#12-troubleshooting)
+- [Team collaboration](#13-team-collaboration)
+- [Limitations and future work](#14-limitations-and-future-work)
+- [Documentation and AI disclosure](#15-documentation-and-ai-disclosure)
 
-Sallihha aims to make electronic device repair more accessible, transparent, and organized while encouraging responsible decisions about devices that cannot be repaired.
+- [Detailed implementation guide](#16-detailed-implementation-guide)
 
-The Phase 4 implementation is a functional front-end prototype developed using React and TanStack technologies. It includes role-specific interfaces, shared application state, centralized business logic, demonstration data, and automated tests.
+- [Database field reference](#17-database-field-reference)
 
-The current implementation uses browser-based state persistence rather than a production database or backend authentication service.
+- [API usage examples and operational workflows](#18-api-usage-examples-and-operational-workflows)
 
----
+- [Automated test inventory](#19-automated-test-inventory)
 
-## 2. Project Objectives
+- [Final acceptance checklist](#20-final-acceptance-checklist)
 
-The main objectives of Sallihha are to:
+- [Source file map](#21-source-file-map)
 
-- Simplify the process of requesting electronic device repairs.
-- Connect customers with independent freelance repair technicians.
-- Allow customers to review and compare repair offers.
-- Provide visibility into repair progress and status changes.
-- Support structured handling of successfully repaired and unrepairable devices.
-- Allow customers to submit reviews for eligible completed repairs.
-- Provide administrators with tools for managing platform users, freelancers, categories, and reports.
-- Encourage responsible device repair and waste reduction.
-- Provide a consistent user experience across customer, freelancer, and administrator workspaces.
+## 1. Overview and objectives
 
----
+Sallihha (صلّحها) connects owners of electronic devices with independent repair technicians. Rather than relying on scattered advertisements or informal recommendations, customers can describe a fault, compare offers, select a provider, and follow a structured repair process. Technicians gain access to relevant repair opportunities, while administrators maintain categories, accounts and platform integrity.
 
-## 3. User Roles and Features
+The platform also addresses electronic waste: when a device cannot be repaired, the customer can record a responsible outcome rather than treating every failed repair as disposal.
 
-Sallihha supports three primary user roles: Customer, Freelancer, and Administrator.
+### Project objectives
 
-### 3.1 Customer
+- Make repair services easier to discover and compare.
+- Provide transparent pricing, technician profiles and customer ratings.
+- Make repair progress visible to both parties.
+- Support responsible decisions for unrepairable devices.
+- Protect accounts and user-owned resources through server-side controls.
+- Provide administrative oversight and traceable moderation decisions.
 
-Customers can manage repair requests and interact with freelancers throughout the repair process.
+### Evolution from Phase 4 to Phase 5
 
-**Customer Dashboard**
+| Area | Phase 4 prototype | Phase 5 implementation |
+| --- | --- | --- |
+| Application state | Browser-based demonstration state | REST API data and TanStack Query cache |
+| Authentication | Simulated account workflows | Password hashing, activation email and server-managed sessions |
+| Persistence | Browser-local data | MongoDB documents and indexes |
+| Uploads | Simulated image handling | Validated multipart uploads and protected file retrieval |
+| Business rules | Frontend simulation | Express services, validators and Mongoose constraints |
+| Moderation | Prototype interactions | Persistent reports, evidence, decisions and audit logs |
+| Notifications | Prototype functionality | Persistent user-specific notifications with polling |
 
-The customer dashboard provides an overview of the customer's repair activity, including:
+The legacy `AppStore` provider is removed in the integrated snapshot. Some prototype utilities and fixtures remain for existing frontend tests; they should not be mistaken for the live backend.
 
-- Requests awaiting offers.
-- Newly received offers.
-- Repairs in progress.
-- Closed requests.
-- Active repair requests.
+## 2. User roles and features
 
-**Create Repair Request**
+| Capability | Customer | Freelancer | Administrator |
+| --- | --- | --- | --- |
+| Public registration and activation | Yes | Yes | No |
+| Create repair requests | Yes | No | No |
+| Submit repair offers | No | Yes | No |
+| Accept or reject offers | Yes | No | No |
+| Update repair stages | View | Assigned repairs | Oversight |
+| Select unrepairable outcome | Yes | No | No |
+| Submit reviews | Eligible repairs | No | No |
+| Submit reports | Yes | Yes | No |
+| Manage users, categories and reports | No | No | Yes |
 
-Customers can submit repair requests by entering relevant device and repair information.
+### Customer workspace
 
-**My Repair Requests**
+Customers can create requests using an active device category, title, device model (optional), description and photos. They can inspect received offers, review provider profiles, accept or reject offers, follow repair history, record outcomes and submit eligible reviews. Reports and notifications provide additional accountability.
 
-Customers can view their submitted requests and access the details of individual requests.
+### Freelancer workspace
 
-**Request Details and Offer Comparison**
+Freelancers maintain their profile and repair categories, browse relevant requests, submit or withdraw pending offers and manage assigned repairs. They update repair stages, complete successful repairs or mark a device unrepairable, and can report inappropriate activity.
 
-Customers can review repair request information, inspect submitted offers, compare available freelancers, and select a repair offer.
+### Administrator workspace
 
-**Freelancer Public Profiles**
+Administrators view platform statistics and filters, inspect users and freelancer profiles, manage categories, suspend or reactivate accounts, review reports and evidence, and record moderation decisions. Supported report decisions are dismissal, content removal/restriction and account suspension. Audit logs record administrative actions.
 
-Customers can view public freelancer information to support their selection of a repair provider.
-
-**Repair Tracking**
-
-Customers can monitor the status and progress of accepted repairs.
-
-**Repair History**
-
-Customers can access their previous repair requests and their outcomes.
-
-**Repair Outcomes**
-
-The application supports customer decisions concerning devices that cannot be repaired.
-
-**Reviews and Reports**
-
-Customers can submit reviews for eligible completed repairs and report issues through the supported application workflows.
-
-### 3.2 Freelancer
-
-Freelancers can discover repair opportunities, submit offers, and manage assigned repair work.
-
-**Freelancer Dashboard**
-
-Provides an overview of relevant repair activity.
-
-**Available Repair Requests**
-
-Displays repair requests available to the freelancer according to the application's eligibility rules.
-
-**Repair Request Details**
-
-Allows freelancers to inspect individual requests before submitting an offer.
-
-**Offer Submission**
-
-Supports submitting repair offers with business-rule validation.
-
-**My Offers**
-
-Displays submitted offers and their current statuses.
-
-**Active Repairs**
-
-Provides access to accepted repair assignments.
-
-**Repair Progress Tracking**
-
-Supports updating repair stages according to the defined workflow.
-
-**Repair Outcomes**
-
-Allows freelancers to record repair outcomes, including situations where a device cannot be repaired.
-
-**Freelancer Profile**
-
-Provides an interface for freelancer profile and service information.
-
-### 3.3 Administrator
-
-Administrators can oversee platform activity and manage important platform records.
-
-**Admin Dashboard**
-
-Displays platform activity and administrative information.
-
-**User Management**
-
-Provides interfaces for viewing and managing user accounts.
-
-**Freelancer Management**
-
-Displays freelancer profiles and service information.
-
-**Category Management**
-
-Supports repair category management and validation.
-
-**Report Management**
-
-Allows administrators to review, filter, and moderate reports.
-
-**Audit Logging**
-
-Relevant administrative operations can be recorded in the application's audit log.
-
----
-
-## 4. Technology Stack
-
-| Technology | Purpose |
-|---|---|
-| React | Component-based user interface development |
-| JavaScript / JSX | Application logic and React components |
-| TanStack Start | Application framework |
-| TanStack Router | File-based routing and navigation |
-| TanStack Query | Query-client integration |
-| Vite | Development environment and production builds |
-| Tailwind CSS | Utility-based interface styling |
-| Lucide React | Interface icons |
-| Vitest | Automated testing |
-| Node.js | JavaScript runtime for development tools |
-| npm | Dependency and script management |
-| Git | Version control |
-| GitHub | Repository hosting and pull requests |
-| Browser localStorage | Prototype data and session persistence |
-
-### Application Architecture
-
-The application separates responsibilities into reusable components, routes, shared state, business logic, and tests.
-
-- **Routes:** Define public and role-specific application pages.
-- **Components:** Provide reusable interface elements and layouts.
-- **AppStore:** Manages shared application state and demo sessions.
-- **Business Logic:** Applies validation and state-transition rules.
-- **Seed Data:** Provides initial mock records for demonstration and testing.
-- **Tests:** Verify selected authentication, business-rule, and routing behavior.
-
-This structure allows multiple pages to reuse the same application state and business rules.
-
----
-
-## 5. Prerequisites
-
-Before running Sallihha locally, install:
-
-- Node.js compatible with the project's dependencies.
-- npm.
-- Git.
-- A modern web browser, such as Google Chrome.
-
-Visual Studio Code is recommended for viewing and editing the project files.
-
-The project's dependencies are defined in `package.json` and `package-lock.json`.
-
----
-
-## 6. Installation and Setup
-
-### Step 1 — Clone the Repository
-
-Open a terminal and run:
-
-```bash
-git clone https://github.com/5cvi9/Sallihha-SWE363.git
+### Notifications
+
+Notifications cover new offers, accepted/rejected offers, progress updates, completed/unrepairable repairs, recorded outcomes, report resolution and account status changes. The notification query is scoped to the signed-in user and configured to poll every 15 seconds and refresh on window focus. Users can mark one or all notifications as read.
+
+## 3. Repair lifecycle
+
+```mermaid
+flowchart TD
+    A[Customer posts request] --> B[Awaiting Offers]
+    B --> C[Freelancer submits offer]
+    C --> D{Customer accepts?}
+    D -->|Reject| B
+    D -->|Accept| E[In Progress: Diagnosis Confirmed]
+    E --> F[In Repair]
+    F --> G[Ready for Pickup]
+    G --> H[Closed: Completed]
+    E --> I[Awaiting Customer Decision]
+    F --> I
+    I --> J[Customer selects outcome]
+    J --> K[Closed]
 ```
 
-### Step 2 — Open the Project Directory
+This is a conceptual workflow, not an exhaustive state-transition specification. Server-side services determine whether a particular action is permitted.
 
-```bash
-cd Sallihha-SWE363
+| Request status | Meaning |
+| --- | --- |
+| Awaiting Offers | Available for eligible repair providers |
+| In Progress | An offer has been accepted and a freelancer assigned |
+| Awaiting Customer Decision | Device marked unrepairable; customer outcome required |
+| Closed | Final repair outcome recorded |
+
+Repair stages are `Diagnosis Confirmed`, `In Repair` and `Ready for Pickup`. Final outcomes are `Completed`, `Returned to Customer`, `Donated`, `Reused for Parts` and `Recycled`.
+
+Offer statuses are `Pending`, `Accepted`, `Rejected`, `Not Selected` and `Withdrawn`. Only pending offers can be accepted or withdrawn, subject to ownership and request-state checks. Database indexes constrain duplicate pending offers and multiple accepted offers for one request.
+
+## 4. Architecture and technology
+
+```mermaid
+flowchart LR
+    U[Browser] --> F[React / TanStack Start]
+    F --> Q[TanStack Query and API client]
+    Q -->|HTTP + session cookie| A[Express REST API]
+    A --> M[Authentication / authorization / validation]
+    M --> C[Controllers]
+    C --> S[Business services]
+    S --> D[(MongoDB via Mongoose)]
+    S --> P[Protected local upload storage]
+    S --> E[Email transport]
 ```
 
-### Step 3 — Switch to the Development Branch
+The frontend is responsible for presentation, navigation, form feedback and API state. The backend is the authority for authentication, permissions, validation and business rules. Controllers translate HTTP requests into service calls; services coordinate domain operations; models enforce document structure and indexes.
 
-The integrated Phase 4 application was maintained on the `develop` branch during development.
+| Layer | Technologies | Purpose |
+| --- | --- | --- |
+| UI | React 19, Tailwind CSS, Radix UI, Lucide | Responsive role-specific interfaces |
+| Routing and build | TanStack Start, TanStack Router, Vite 8 | File-based routing and client/SSR builds |
+| Server state | TanStack Query 5 | Fetching, caching, mutations and invalidation |
+| Visualization | Recharts | Administrative charts |
+| API | Node.js, Express 5 | REST endpoints and middleware |
+| Database | MongoDB, Mongoose 9 | Persistent domain records and indexes |
+| Security | bcrypt, cookie-parser, cors, express-rate-limit | Account and request protection |
+| Uploads | Multer, file-type | Multipart parsing and content validation |
+| Email | Nodemailer | Activation messages |
+| Testing | Vitest, Node.js test runner | Frontend and backend automated tests |
 
-```bash
-git switch develop
+## 5. Database design
+
+The backend defines ten Mongoose models under `server/models/`.
+
+| Model | Purpose and principal relationships |
+| --- | --- |
+| User | Identity, role, account status, password hash and freelancer category references |
+| Category | Device category name and availability |
+| RepairRequest | Customer, category, description, photo references, assigned freelancer, accepted offer, stage, history and outcome |
+| Offer | Request, freelancer, price, note and offer status |
+| Review | Request, customer, freelancer, rating and review content |
+| Report | Reporter, target type/identifier, reason, evidence, status and moderation decision |
+| Notification | Recipient, event type, message, optional request reference and read state |
+| AuditLog | Administrative actor, action and target information |
+| Session | User session token hash and expiry information |
+| ActivationToken | Account activation token hash and expiry information |
+
+```mermaid
+erDiagram
+    USER ||--o{ REPAIR_REQUEST : creates
+    CATEGORY ||--o{ REPAIR_REQUEST : classifies
+    USER }o--o{ CATEGORY : specializes_in
+    REPAIR_REQUEST ||--o{ OFFER : receives
+    USER ||--o{ OFFER : submits
+    REPAIR_REQUEST ||--o| REVIEW : has
+    USER ||--o{ REVIEW : participates_in
+    USER ||--o{ REPORT : submits
+    USER ||--o{ NOTIFICATION : receives
+    USER ||--o{ SESSION : authenticates
+    USER ||--o| ACTIVATION_TOKEN : activates
+    USER ||--o{ AUDIT_LOG : performs
 ```
 
-This allows the evaluator or developer to access the integrated front-end implementation on that branch.
-
-### Step 4 — Install Dependencies
-
-```bash
-npm install
-```
-
-npm installs the required dependencies using the project's package configuration.
-
-The installed dependencies are stored in `node_modules`, which is excluded from Git.
-
-### Step 5 — Start the Development Server
-
-```bash
-npm run dev
-```
-
-The development server prints the local application URL.
-
-Example:
-
-```text
-Local: http://localhost:5173/
-```
-
-Open the displayed URL in a web browser.
-
-If port 5173 is occupied, Vite may automatically select another available port, such as 5174 or 5175.
-
-Always use the URL displayed in the terminal.
-
-### Step 6 — Stop the Server
-
-Press `Ctrl + C` in the terminal running the development server.
-
----
-
-## 7. Production Build
-
-To build the application, run:
-
-```bash
-npm run build
-```
-
-This executes the configured Vite production build.
-
-During Phase 4 integration, the team successfully completed production builds for the application, including client and server-side rendering output.
-
-Generated build files are excluded from source control through `.gitignore`.
-
-A successful build confirms that the tested application compiles, but it does not independently verify every browser interaction.
-
----
-
-## 8. Automated Testing
-
-Sallihha uses Vitest for automated tests.
-
-To run the complete available test suite:
-
-```bash
-npx vitest run
-```
-
-### Test Files
-
-| Test file | Purpose | Recorded passing tests |
-|---|---|---:|
-| `src/test/auth.test.js` | Authentication and account-status validation | 9 |
-| `src/test/sallihha.test.js` | Business rules and repair workflows | 18 |
-| `src/test/app-routing.test.jsx` | Application routing | 1 |
-| **Total** | **Automated tests** | **28** |
-
-### Authentication Tests
-
-The authentication tests cover:
-
-- Customer role detection.
-- Freelancer role detection.
-- Administrator role detection.
-- Incorrect credentials.
-- Missing email or password.
-- Suspended accounts.
-- Accounts pending activation.
-- Authentication error information.
-- Case-insensitive email addresses.
-
-### Business Logic Tests
-
-The business-logic tests cover selected behavior related to:
-
-- Offer submission and management.
-- Offer acceptance and rejection.
-- Freelancer eligibility.
-- Repair-stage transitions.
-- Unrepairable-device handling.
-- Customer outcome selection.
-- Review eligibility.
-- Administrative operations.
-- Report moderation.
-- Audit logging.
-
-### Routing Test
-
-The routing test verifies a selected aspect of the application's routing integration.
-
-### Recorded Results
-
-The final integration test run reported:
-
-```text
-Test Files  3 passed (3)
-Tests       28 passed (28)
-```
-
-These results reflect the recorded development state. Tests should be rerun after subsequent code changes.
-
-Automated tests do not replace full browser-based functional testing.
-
----
-
-## 9. Getting Started with the Application
-
-Sallihha provides a public landing page and separate workspaces for customers, freelancers, and administrators.
-
-### 9.1 Landing Page
-
-Open the application at:
-
-```text
-/
-```
-
-The landing page introduces Sallihha and provides navigation to Login and Sign Up.
-
-It also explains the main repair process:
-
-1. Post a repair request.
-2. Compare offers.
-3. Track the repair.
-4. Choose a responsible outcome for an unrepairable device.
-
-### 9.2 Login
-
-Navigate to:
-
-```text
-/login
-```
-
-Enter the email address and password of an existing demo account.
-
-The application identifies the account's role and redirects the user to the corresponding workspace.
-
-Invalid credentials, suspended accounts, and accounts pending activation are handled by the application's authentication rules.
-
-### 9.3 Signup and Activation
-
-The registration page is available at:
-
-```text
-/signup
-```
-
-The account activation page is available at:
-
-```text
-/activate
-```
-
-These routes provide the interfaces for registration and account activation in the prototype.
-
-### 9.4 Demo Accounts and Evaluator Testing
-
-Sallihha includes a dedicated development-only testing page for exploring the prototype using predefined accounts.
-
-**Demo route:** `/demo`
-
-**Source file:** `src/routes/demo.jsx`
-
-The page displays accounts from the `DEMO_ACCOUNTS` collection defined in `src/data/seed.js`.
-
-Each account entry contains:
-
-- User role.
-- Email address.
-- Password.
-- Notes describing the testing scenario.
-- A Sign in button.
-
-#### Quick Login
-
-The demo page allows evaluators to access role-specific workspaces without manually typing credentials.
-
-To use quick login:
-
-1. Open `/demo` in the browser.
-2. Find the desired Customer, Freelancer, or Administrator account.
-3. Click **Sign in** beside the account.
-4. The application validates the credentials against the current demo state.
-5. On successful authentication, a demo session is created.
-6. The user is redirected to the corresponding role-specific workspace.
-
-The same credentials can also be entered manually on the normal `/login` page.
-
-The application detects the user's role automatically.
-
-#### Reset Demo Data
-
-The demo page includes a **Reset demo data** function.
-
-This restores the initial mock dataset and clears the current demo session.
-
-To reset the data:
-
-1. Navigate to `/demo`.
-2. Click **Reset demo data**.
-3. Confirm the action in the confirmation dialog.
-4. The application restores the original demo data and signs out the current user.
-
-The reset restores the initial mock accounts, requests, offers, reports, and related application records.
-
-**Important:** Resetting demo data removes changes saved in the current browser. It does not modify the source files or GitHub repository.
-
-#### Demo Page Security
-
-The `/demo` route is intended for SWE 363 development and evaluation.
-
-Authentication is simulated in the browser using predefined mock accounts.
-
-It is not production-level authentication or security.
-
-The route is separate from the normal user-facing navigation and includes a `noindex` metadata directive to discourage search-engine indexing.
-
-The demo credentials are testing fixtures and must not be used as real production credentials.
-
----
-
-## 10. Customer Usage Guide
-
-### 10.1 Access the Customer Workspace
-
-Sign in using an active customer demo account.
-
-The customer dashboard is available at:
-
-```text
-/customer
-```
-
-The dashboard displays repair activity summaries and active requests.
-
-### 10.2 Create a Repair Request
-
-Navigate to:
-
-```text
-/customer/requests/new
-```
-
-Enter the required device and repair information.
-
-The form uses the application's repair request validation rules.
-
-After a successful submission, the request is added to the customer's repair records.
-
-### 10.3 View Repair Requests
-
-Navigate to:
-
-```text
-/customer/requests
-```
-
-This page displays the customer's repair requests.
-
-Select a request to open its details.
-
-Individual request pages use:
-
-```text
-/customer/requests/:id
-```
-
-The `:id` segment represents the selected request identifier.
-
-### 10.4 Compare Offers
-
-Open a repair request that has received freelancer offers.
-
-Review the offer information and available freelancer details.
-
-The customer can use the supported offer-selection workflow to choose a repair provider.
-
-### 10.5 Track Repair Progress
-
-After an offer is accepted, the repair proceeds through the stages defined by the business logic.
-
-The request details page provides relevant repair status information.
-
-### 10.6 View Repair History
-
-Navigate to:
-
-```text
-/customer/history
-```
-
-This page provides access to previous repair requests and their outcomes.
-
-### 10.7 Submit Reviews
-
-The application supports customer reviews subject to eligibility rules.
-
-Review submission is associated with the relevant completed repair workflow.
-
----
-
-## 11. Freelancer Usage Guide
-
-### 11.1 Access the Freelancer Workspace
-
-Sign in using an active freelancer demo account.
-
-The freelancer dashboard is available at:
-
-```text
-/freelancer
-```
-
-### 11.2 Browse Available Requests
-
-Navigate to:
-
-```text
-/freelancer/requests
-```
-
-The page displays repair requests available to the freelancer according to the application's eligibility rules.
-
-### 11.3 View Request Details
-
-Select a repair request.
-
-Individual request details use:
-
-```text
-/freelancer/requests/:id
-```
-
-The page provides the relevant request information and offer submission interface.
-
-### 11.4 Submit an Offer
-
-Use the request details interface to submit an offer.
-
-The application validates the submitted information according to its business rules.
-
-Relevant validation includes freelancer eligibility and prevention of duplicate pending offers.
-
-### 11.5 Manage Submitted Offers
-
-Navigate to:
-
-```text
-/freelancer/offers
-```
-
-This page displays submitted offers and their current statuses.
-
-### 11.6 Manage Active Repairs
-
-Navigate to:
-
-```text
-/freelancer/repairs
-```
-
-The page displays the freelancer's active repair assignments.
-
-Individual repair details use:
-
-```text
-/freelancer/repairs/:id
-```
-
-### 11.7 Update Repair Progress
-
-The repair details interface supports updating repair stages.
-
-Stage transitions are validated by the application's business logic.
-
-### 11.8 Record Repair Outcomes
-
-The freelancer can record supported repair outcomes, including cases where a device cannot be repaired.
-
-Certain outcomes require a subsequent customer decision before the request can be closed.
-
-### 11.9 Freelancer Profile
-
-Navigate to:
-
-```text
-/freelancer/profile
-```
-
-The page provides access to freelancer profile information and supported services.
-
----
-
-## 12. Administrator Usage Guide
-
-### 12.1 Access the Administrator Workspace
-
-Sign in using an active administrator demo account.
-
-The administrator dashboard is available at:
-
-```text
-/admin
-```
-
-### 12.2 View Platform Activity
-
-The dashboard provides an overview of platform activity and administrative information.
-
-### 12.3 Manage Users
-
-Navigate to:
-
-```text
-/admin/users
-```
-
-This page provides user account management functionality.
-
-Administrative actions follow the application's business rules.
-
-### 12.4 Manage Freelancers
-
-Navigate to:
-
-```text
-/admin/freelancers
-```
-
-The page displays freelancer profiles and service information.
-
-### 12.5 Manage Repair Categories
-
-Navigate to:
-
-```text
-/admin/categories
-```
-
-Administrators can manage supported repair categories.
-
-Category operations use the application's validation rules.
-
-### 12.6 Review and Moderate Reports
-
-Navigate to:
-
-```text
-/admin/reports
-```
-
-The reports page supports report inspection, filtering, and moderation actions.
-
-Relevant administrative changes may be recorded in the audit log.
-
----
-
-## 13. Application State and Data Persistence
-
-Sallihha uses a shared React context implementation to maintain application state.
-
-The main state provider is located at:
-
-```text
-src/context/AppStore.jsx
-```
-
-### 13.1 State Initialization
-
-The application initializes demo data using:
-
-```text
-src/data/seed.js
-```
-
-The seed provides initial records for demonstration and automated testing.
-
-### 13.2 Shared State
-
-The application makes shared state available to components through the store.
-
-This allows pages to access and update relevant application records without maintaining completely independent data copies.
-
-### 13.3 Browser Persistence
-
-The prototype uses browser `localStorage` to retain demo data and session information.
-
-The application uses:
-
-```text
-sallihha.data.v1
-sallihha.session.v1
-```
-
-The stored data can persist across page refreshes within the same browser.
-
-### 13.4 Resetting Demo Data
-
-Previously saved browser data may differ from the current seed after development changes.
-
-The application provides a `resetDemo` operation through the shared store.
-
-The `/demo` page exposes this operation through a confirmation dialog.
-
-Resetting restores the current initial seed and clears the demo session.
-
-### 13.5 Security Limitations
-
-The state and session mechanism is designed for an academic front-end prototype.
-
-Browser localStorage is not a secure replacement for production authentication or a backend database.
-
-Role-based navigation and client-side redirects do not replace server-enforced authorization.
-
----
-
-## 14. Project Structure
-
-The main project structure is:
-
-```text
-Sallihha-SWE363/
-├── .gitignore
-├── AI_USAGE.md
-├── README.md
-├── package.json
-├── package-lock.json
-├── tsconfig.json
-├── vite.config.js
-└── src/
-    ├── assets/
-    ├── components/
-    │   ├── layout/
-    │   │   ├── AppShell.jsx
-    │   │   ├── AuthLayout.jsx
-    │   │   └── SiteFooter.jsx
-    │   ├── ui/
-    │   ├── ConfirmDialog.jsx
-    │   ├── ProgressTracker.jsx
-    │   ├── ReportDialog.jsx
-    │   └── shared.jsx
-    ├── context/
-    │   └── AppStore.jsx
-    ├── data/
-    │   └── seed.js
-    ├── lib/
-    │   ├── head.js
-    │   ├── sallihha.js
-    │   └── utils.js
-    ├── routes/
-    │   ├── __root.jsx
-    │   ├── index.jsx
-    │   ├── login.jsx
-    │   ├── signup.jsx
-    │   ├── activate.jsx
-    │   ├── demo.jsx
-    │   ├── customer.jsx
-    │   ├── customer.index.jsx
-    │   ├── customer.history.jsx
-    │   ├── customer.requests.index.jsx
-    │   ├── customer.requests.new.jsx
-    │   ├── customer.requests.$id.jsx
-    │   ├── customer.freelancers.$id.jsx
-    │   ├── freelancer.jsx
-    │   ├── freelancer.index.jsx
-    │   ├── freelancer.profile.jsx
-    │   ├── freelancer.offers.jsx
-    │   ├── freelancer.requests.index.jsx
-    │   ├── freelancer.requests.$id.jsx
-    │   ├── freelancer.repairs.index.jsx
-    │   ├── freelancer.repairs.$id.jsx
-    │   ├── admin.jsx
-    │   ├── admin.index.jsx
-    │   ├── admin.users.jsx
-    │   ├── admin.freelancers.jsx
-    │   ├── admin.categories.jsx
-    │   └── admin.reports.jsx
-    └── test/
-        ├── auth.test.js
-        ├── sallihha.test.js
-        └── app-routing.test.jsx
-```
-
-### Directory Responsibilities
-
-| Directory | Responsibility |
-|---|---|
-| `src/assets/` | Static application assets and branding |
-| `src/components/` | Reusable React components |
-| `src/components/layout/` | Shared application and authentication layouts |
-| `src/components/ui/` | Reusable interface controls |
-| `src/context/` | Shared application state |
-| `src/data/` | Demo seed data |
-| `src/lib/` | Business logic and utility functions |
-| `src/routes/` | Public and role-specific application pages |
-| `src/test/` | Automated tests |
-
----
-
-## 15. Routing and Navigation
-
-Sallihha uses file-based routing through TanStack Router.
-
-The application separates public pages from authenticated role-specific workspaces.
-
-### 15.1 Public Routes
-
-| Route | Purpose |
-|---|---|
-| `/` | Landing page |
-| `/login` | Login |
-| `/signup` | Registration |
-| `/activate` | Account activation |
-| `/demo` | Evaluator testing page |
-
-### 15.2 Customer Routes
-
-| Route | Purpose |
-|---|---|
-| `/customer` | Customer dashboard |
-| `/customer/requests` | Repair requests |
-| `/customer/requests/new` | Create a repair request |
-| `/customer/requests/:id` | Request details |
-| `/customer/history` | Repair history |
-| `/customer/freelancers/:id` | Freelancer public profile |
-
-### 15.3 Freelancer Routes
-
-| Route | Purpose |
-|---|---|
-| `/freelancer` | Freelancer dashboard |
-| `/freelancer/requests` | Available repair requests |
-| `/freelancer/requests/:id` | Request details and offer submission |
-| `/freelancer/offers` | Submitted offers |
-| `/freelancer/repairs` | Active repairs |
-| `/freelancer/repairs/:id` | Repair details |
-| `/freelancer/profile` | Freelancer profile |
-
-### 15.4 Administrator Routes
-
-| Route | Purpose |
-|---|---|
-| `/admin` | Administrator dashboard |
-| `/admin/users` | User management |
-| `/admin/freelancers` | Freelancer management |
-| `/admin/categories` | Category management |
-| `/admin/reports` | Report moderation |
-
-### 15.5 Role-Specific Layouts
-
-The shared application shell provides role-specific navigation, a top bar, and account controls.
-
-The customer and freelancer layout routes connect their pages to the shared application shell.
-
-The administrator route provides the administrative workspace layout.
-
-The current implementation uses prototype client-side role checks.
-
----
-
-## 16. Business Logic and Validation
-
-The application's shared business-logic module is:
-
-```text
-src/lib/sallihha.js
-```
-
-It centralizes rules used by different application pages.
-
-### Authentication
-
-Validates credentials, account status, and role detection.
-
-### Repair Requests
-
-Validates request information and supported request operations.
-
-### Offers
-
-Handles offer submission, acceptance, rejection, and relevant eligibility restrictions.
-
-### Repair Progress
-
-Validates repair-stage transitions.
-
-### Repair Outcomes
-
-Supports repair completion and unrepairable-device workflows.
-
-### Reviews
-
-Applies eligibility rules to customer reviews.
+The diagram represents logical relationships, not SQL tables. MongoDB references and application services enforce relationships; they are not relational foreign-key constraints.
+
+### Integrity and storage
+
+- User email and category name uniqueness are enforced by indexes; category uniqueness is case-insensitive.
+- Partial unique indexes restrict pending and accepted offers.
+- A request can have at most one review; ratings must be between 1 and 5.
+- Session and activation token collections use expiry indexes.
+- Repair requests require a description of 20–1000 characters and 1–4 photos.
+- Photo and evidence files are stored locally under `server/uploads/`; MongoDB stores their references and associated metadata.
+
+## 6. REST API reference
+
+Local base URL: `http://localhost:5001/api`. Paths below are relative to this base. Protected endpoints require a valid session cookie and appropriate role/ownership checks.
+
+### Account authentication
+
+| Method | Endpoint | Handler |
+| --- | --- | --- |
+| POST | `/auth/register` | `register` |
+| POST | `/auth/activate` | `activate` |
+| POST | `/auth/resend-activation` | `resend` |
+| POST | `/auth/login` | `login` |
+| GET | `/auth/me` | `getCurrentUser` |
+| POST | `/auth/logout` | `logout` |
+
+### Public categories
+
+| Method | Endpoint | Handler |
+| --- | --- | --- |
+| GET | `/categories` | `listActiveCategories` |
+
+### Customer requests
+
+| Method | Endpoint | Handler |
+| --- | --- | --- |
+| POST | `/requests` | `createRequest` |
+| GET | `/requests` | `listRequests` |
+| GET | `/requests/:id/photos/:filename` | `getPhoto` |
+| GET | `/requests/:id` | `getRequest` |
+| GET | `/requests/:id/offers` | `listRequestOffers` |
+| PATCH | `/requests/:id/outcome` | `chooseOutcome` |
+| POST | `/requests/:id/review` | `submitReview` |
+| GET | `/requests/:id/review` | `getReview` |
+
+### Freelancer workspace
+
+| Method | Endpoint | Handler |
+| --- | --- | --- |
+| GET | `/freelancer/profile` | `getProfile` |
+| PATCH | `/freelancer/profile` | `updateProfile` |
+| GET | `/freelancer/requests` | `listRelevantRequests` |
+| GET | `/freelancer/requests/:id` | `getRelevantRequestDetails` |
+| GET | `/freelancer/repairs` | `listAssignedRepairs` |
+| GET | `/freelancer/repairs/:id` | `getAssignedRepairDetails` |
+| POST | `/freelancer/requests/:id/offers` | `submitOffer` |
+| GET | `/freelancer/offers` | `listFreelancerOffers` |
+| PATCH | `/freelancer/offers/:id/withdraw` | `withdraw` |
+| PATCH | `/freelancer/repairs/:id/stage` | `updateStage` |
+| PATCH | `/freelancer/repairs/:id/complete` | `complete` |
+| PATCH | `/freelancer/repairs/:id/unrepairable` | `unrepairable` |
+
+### Customer offer decisions
+
+| Method | Endpoint | Handler |
+| --- | --- | --- |
+| PATCH | `/offers/:id/accept` | `accept` |
+| PATCH | `/offers/:id/reject` | `reject` |
+
+### Freelancer profiles and reviews
+
+| Method | Endpoint | Handler |
+| --- | --- | --- |
+| GET | `/freelancers/:id/reviews` | `listFreelancerReviews` |
+| GET | `/freelancers/:id` | `getPublicProfile` |
+
+### Reports and evidence
+
+| Method | Endpoint | Handler |
+| --- | --- | --- |
+| POST | `/reports` | `submitReport` |
+| GET | `/reports` | `listReports` |
+| GET | `/reports/:id/evidence/:filename` | `Route handler` |
+
+### Notifications
+
+| Method | Endpoint | Handler |
+| --- | --- | --- |
+| GET | `/notifications` | `listNotifications` |
+| PATCH | `/notifications/read-all` | `markAllRead` |
+| PATCH | `/notifications/:id/read` | `Route handler` |
 
 ### Administration
 
-Supports validated user-management, category-management, and moderation operations.
+| Method | Endpoint | Handler |
+| --- | --- | --- |
+| GET | `/admin/users` | `listUsers` |
+| GET | `/admin/users/:id` | `getUserDetails` |
+| PATCH | `/admin/users/:id/status` | `changeUserStatus` |
+| GET | `/admin/freelancers` | `listFreelancers` |
+| GET | `/admin/freelancers/:id` | `getFreelancerDetails` |
+| GET | `/admin/categories` | `listCategories` |
+| POST | `/admin/categories` | `createCategory` |
+| PATCH | `/admin/categories/:id` | `editCategory` |
+| DELETE | `/admin/categories/:id` | `deleteCategory` |
+| GET | `/admin/reports` | `listReports` |
+| GET | `/admin/reports/:id` | `getReportDetails` |
+| PATCH | `/admin/reports/:id/review` | `reviewReport` |
+| PATCH | `/admin/reports/:id/resolve` | `moderateReport` |
+| GET | `/admin/dashboard` | `getDashboard` |
+| GET | `/admin/audit-logs` | `listAuditLogs` |
 
-### Audit Logging
+### Health and response conventions
 
-Records relevant administrative activity in the application's audit log.
+`GET /health` returns HTTP 200 when MongoDB is connected, otherwise 503. Typical successful responses contain `success: true` and a `data` object; errors contain `success: false` and an error object with a code and message. Response details vary by endpoint.
 
-Centralizing these rules helps maintain consistent behavior across the application's interfaces.
+| HTTP status | Meaning |
+| --- | --- |
+| 200 / 201 | Successful retrieval, update or creation |
+| 400 | Invalid input or identifier |
+| 401 | Authentication required or invalid session |
+| 403 | Forbidden role, resource action or request origin |
+| 404 | Resource or endpoint not found |
+| 409 | Conflict with existing data or workflow state |
+| 429 | Rate limit exceeded |
+| 500 / 503 | Server error or unavailable service |
 
----
+## 7. Authentication and security
 
-## 17. Development Workflow and Version Control
+Public registration supports customers and freelancers; administrator accounts are provisioned internally. Registration validates account fields, hashes passwords and issues an activation token. Login creates a server-managed session and returns a cookie. Protected requests authenticate the session and enforce role and resource ownership restrictions.
 
-The team used Git and GitHub for collaborative development.
+| Control | Implementation |
+| --- | --- |
+| Passwords | bcrypt, 12 rounds; minimum 8 characters with letter and number; maximum 72 UTF-8 bytes |
+| Activation | Random tokens, 24-hour expiry |
+| Sessions | 30-minute inactivity limit; 24-hour maximum lifetime |
+| Cookies | HttpOnly, SameSite Strict; Secure in production |
+| Authorization | Authentication and role middleware plus service-level ownership checks |
+| CSRF | Origin/Referer validation for state-changing requests |
+| CORS | Configured frontend origin with credentials |
+| Rate limits | Login: 10/15 min; registration: 10/hour; activation: 20/15 min; resend: 5/15 min |
+| Uploads | File size, declared MIME type and detected content checks |
+| Suspension | Account restrictions and session invalidation |
+| Accountability | Administrative audit records and centralized errors |
 
-### Branches
+Repair photos: JPEG, PNG or WebP, up to four files, 5 MiB each. Report evidence: one JPEG, PNG, WebP or PDF, up to 5 MiB. Upload validation is not equivalent to malware scanning.
 
-**`main`**
+## 8. Installation and configuration
 
-Reserved for the stable release version.
+### Prerequisites
 
-**`develop`**
+- Node.js 22.12 or newer (compatible with the locked dependencies) and npm.
+- MongoDB running locally or an accessible development MongoDB deployment.
+- Git and a modern browser.
+- Mailpit for the recommended local activation-email workflow, or another supported email transport.
 
-Used to integrate completed features and fixes.
-
-**Feature branches**
-
-Used for implementing individual features.
-
-**Fix branches**
-
-Used to resolve application defects and integration issues.
-
-### Pull Request Workflow
-
-The development workflow included:
-
-1. Creating a feature or fix branch.
-2. Implementing the assigned changes.
-3. Reviewing changed files.
-4. Running relevant tests and builds.
-5. Committing the changes.
-6. Pushing the branch to GitHub.
-7. Opening a pull request targeting `develop`.
-8. Reviewing changes and resolving conflicts.
-9. Merging the approved pull request.
-10. Updating the local development branch.
-
-The project was developed collaboratively across shared components and role-specific features.
-
----
-
-## 18. Team Contributions
-
-The Phase 4 implementation was developed collaboratively by three team members.
-
-### Lama
-
-Contribution areas included:
-
-- Project setup and foundation.
-- Authentication and authentication tests.
-- Customer dashboard.
-- Customer request details and offer comparison.
-- Freelancer available requests.
-- Freelancer offer management.
-- Admin dashboard.
-- Admin report moderation.
-- Business-logic integration.
-- Demo seed data.
-- Business-logic tests.
-- Landing page.
-- Final routing integration.
-- Missing route integration.
-- Routing tests.
-- Git configuration cleanup.
-
-### Norah
-
-Contribution areas included:
-
-- Signup and account activation.
-- Customer repair request creation.
-- Freelancer public profile.
-- Freelancer offer submission.
-- Freelancer active repairs.
-- Repair outcome interfaces.
-- Admin freelancer management.
-- Admin category management.
-- Supporting reusable UI components.
-- Intermediate business-logic development.
-
-### Joud
-
-Contribution areas included:
-
-- Shared application shell.
-- Authentication layout.
-- Site footer.
-- Reusable UI components.
-- Customer request listing.
-- Confirmation and report dialogs.
-- Freelancer dashboard.
-- Repair progress tracker.
-- Admin layout.
-- Admin user management.
-
-The Git history and pull requests provide the detailed record of individual contributions.
-
-Merge operations do not imply authorship of another contributor's original implementation.
-
----
-
-## 19. Testing and Quality Assurance
-
-The project combines automated testing, production builds, and browser-based inspection.
-
-### Automated Testing
-
-Vitest verifies selected authentication, business-logic, and routing behavior.
-
-The recorded integrated test suite passed 28 tests across three files.
-
-### Build Verification
-
-The team successfully executed Vite production builds during development.
-
-### Browser Inspection
-
-Browser-based checks during integration included:
-
-- Login page rendering.
-- Customer dashboard rendering.
-- Customer repair data display.
-- Shared layout integration.
-- Sidebar and top-bar visibility.
-- Landing-page integration.
-
-### Integration Issues Addressed
-
-**Outdated Demo Data**
-
-Previously stored localStorage data interfered with the updated demo accounts.
-
-**Missing Role Layout Routes**
-
-Some role-specific pages initially rendered without the shared navigation shell.
-
-**Foundation Placeholder**
-
-The root route initially displayed the project foundation placeholder.
-
-**Missing Navigation Destinations**
-
-Customer Repair History and Freelancer Profile routes were added during final integration.
-
-**Generated Files**
-
-The `.gitignore` configuration was updated to exclude generated TanStack files and macOS metadata.
-
-### Functional Testing Scope
-
-Complete end-to-end testing across Customer, Freelancer, and Administrator workflows is separate from the recorded automated tests.
-
-The passing automated test suite does not establish that every page and interaction has been tested.
-
----
-
-## 20. Troubleshooting
-
-### `vite: command not found`
-
-Install the project dependencies:
+### Install
 
 ```bash
-npm install
+git clone https://github.com/5cvi9/Sallihha-SWE363.git
+cd Sallihha-SWE363
+# Select the approved Phase 5 branch if it has not yet been merged to main.
+npm ci
+npm --prefix server ci
+cp server/.env.example server/.env
 ```
 
-Then run:
+Do not overwrite an existing private `.env` without backing it up. Never commit credentials.
+
+### Local environment example
+
+Edit `server/.env` locally. The following values are examples, not shared credentials:
+
+```dotenv
+PORT=5001
+NODE_ENV=development
+MONGODB_URI=mongodb://127.0.0.1:27017
+MONGODB_DB_NAME=sallihha_dev
+CLIENT_ORIGIN=http://localhost:3000
+APP_BASE_URL=http://localhost:3000
+EMAIL_MODE=mailpit
+SMTP_FROM=Sallihha <no-reply@example.com>
+SEED_ADMIN_PASSWORD=
+SEED_CUSTOMER_PASSWORD=
+SEED_FREELANCER_PASSWORD=
+```
+
+Fill the three seed passwords with distinct valid local passwords before running the seed script.
+
+| Variable | Purpose |
+| --- | --- |
+| PORT / NODE_ENV | Backend port and runtime environment |
+| MONGODB_URI / MONGODB_DB_NAME | MongoDB connection and selected database |
+| CLIENT_ORIGIN | Allowed browser origin; must match the frontend URL exactly |
+| APP_BASE_URL | Base URL used in activation links |
+| EMAIL_MODE | `mailpit`, `ethereal` or `smtp` |
+| SMTP_FROM | Sender address for Mailpit/SMTP |
+| SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASSWORD | Additional settings for real SMTP mode; add locally when needed |
+| SEED_*_PASSWORD | Local demonstration account passwords |
+| VITE_API_BASE_URL | Optional frontend environment variable; defaults to `http://localhost:5001/api` |
+
+Mailpit uses localhost SMTP port 1025. Its usual web inbox is `http://localhost:8025`. Ethereal is a test transport, not real email delivery; the current UI does not expose its preview URL. Production SMTP requires valid credentials and transport settings. Mailpit and Ethereal are blocked in production mode.
+
+### Initialize a fresh development database
+
+```bash
+npm --prefix server run db:init
+npm --prefix server run seed
+```
+
+Run these only against an intended development database after reviewing the scripts. Do not seed production or reset a teammate's database.
+
+### Start the application
+
+Terminal 1:
+
+```bash
+npm --prefix server run dev
+```
+
+Terminal 2:
 
 ```bash
 npm run dev
 ```
 
-### Localhost Refuses to Connect
-
-Ensure the development server is running:
+Open [http://localhost:3000](http://localhost:3000). Keep both terminals running. Check the API separately:
 
 ```bash
-npm run dev
+curl http://localhost:5001/api/health
 ```
 
-Open the exact URL displayed in the terminal.
+Expected healthy response:
 
-### Port 5173 Is Already in Use
+```json
+{"success":true,"message":"Sallihha API is running","database":"connected"}
+```
 
-Vite may automatically select another available port.
+## 9. Using the application
 
-Use the new URL printed in the terminal.
+### Demonstration accounts
 
-### Demo Login Fails Unexpectedly
+| Role | Email | Password source |
+| --- | --- | --- |
+| Administrator | admin@sallihha.sa | SEED_ADMIN_PASSWORD |
+| Customer | customer@sallihha.sa | SEED_CUSTOMER_PASSWORD |
+| Freelancer | freelancer@sallihha.sa | SEED_FREELANCER_PASSWORD |
 
-Confirm that the account credentials and account status match the current demo data.
+These accounts are created by the development seed script. Existing accounts may retain previously configured passwords or account status; changing an environment variable alone is not a password reset.
 
-If the application was previously run with an older seed, localStorage may contain outdated records.
+### Suggested demonstration scenario
 
-Use the reset feature on `/demo` to restore the current seed data.
+1. Sign in as a customer and create a laptop repair request with a valid description and photo.
+2. In a separate browser profile, sign in as a freelancer with a matching category and submit an offer.
+3. Return to the customer account, inspect the offer and accept it.
+4. Update the assigned repair through its stages as the freelancer.
+5. Complete the repair and inspect the customer history and review workflow.
+6. Use a separate request to demonstrate the unrepairable-device decision workflow.
+7. Submit a report with evidence and inspect it as an administrator.
+8. Verify notification delivery and read-state persistence across refreshes.
 
-Resetting removes locally saved prototype changes.
+Use separate browser profiles or normal/private windows to avoid sharing the same session cookie. Use fresh test uploads; old attachments are not included in source archives.
 
-### A Page Displays 404
+## 10. Project structure
 
-Check the requested URL and confirm that the corresponding route exists.
+```text
+Sallihha/
+├── src/
+│   ├── assets/              # Branding assets
+│   ├── components/          # Shared UI, layout, reports and notifications
+│   ├── context/             # Authentication context
+│   ├── hooks/               # Role-specific queries and mutations
+│   ├── lib/                 # API clients and utilities
+│   ├── routes/              # Public and role-specific pages
+│   └── test/                # Frontend tests
+├── server/
+│   ├── config/              # Database, authentication and upload settings
+│   ├── controllers/         # HTTP request handlers
+│   ├── middleware/          # Security, upload and error middleware
+│   ├── models/              # Mongoose schemas and indexes
+│   ├── routes/              # REST API route definitions
+│   ├── scripts/             # Database initialization and demo seeding
+│   ├── services/            # Domain logic and email delivery
+│   ├── tests/               # Backend tests
+│   ├── utils/               # Storage, token and error helpers
+│   ├── validators/          # Request validation
+│   ├── .env.example
+│   ├── app.js
+│   └── index.js
+├── docs/README-Phase4.md
+├── AI_USAGE.md
+├── README.md
+├── package.json
+└── vite.config.js
+```
 
-Ensure the project is running from the intended Git branch.
-
-### Changes Are Missing After Cloning
-
-Check the current branch:
+## 11. Testing and verification
 
 ```bash
-git branch --show-current
+npm test                    # Frontend
+npm run test:backend        # Backend
+npm run test:all            # Both suites
+npm run build               # Client and SSR build
 ```
 
-Fetch remote changes:
+Backend model tests connect directly to `mongodb://127.0.0.1:27017/sallihha_test`. Start local MongoDB before running them; keep this database isolated from application data.
+
+### Recorded results from development snapshots
+
+| Suite | Passed | Failed |
+| --- | ---: | ---: |
+| Frontend | 28 | 0 |
+| Backend authorization | 9 | 0 |
+| Backend models | 14 | 0 |
+| Total | 51 | 0 |
+
+These are previously observed development results, not a claim that the final merged commit has been tested. The client and SSR builds also succeeded in prior integration testing. Repeat all checks after merging the final Phase 5 integration branch.
+
+### Requirements-oriented verification matrix
+
+| Functional area | Implementation evidence | Verification |
+| --- | --- | --- |
+| Shared accounts | Auth routes, service, context and pages | Registration, activation, login/logout and role restrictions |
+| Customer requests | Request routes, model and customer hooks | Valid request creation, photos, offers and history |
+| Freelancer workflow | Freelancer/offer/repair services and pages | Matching categories, offers, assigned repairs and progress |
+| Responsible outcomes | Repair and request services | Unrepairable decision and closed outcome |
+| Reviews | Review model/service and customer details | Rating range and one review per request |
+| Administration | Admin routes, service and hooks | Users, categories, reports, moderation and audit records |
+| Notifications | Notification model/service and bell | Event delivery, read state and user isolation |
+
+The matrix describes verification targets and implementation locations; it is not a certification that every scenario passed.
+
+### Recorded live API checks
+
+| Check | Expected and previously observed |
+| --- | --- |
+| GET /api/health | 200 |
+| GET /api/admin/users without session | 401 |
+| GET /api/notifications without session | 401 |
+| GET /api/requests without session | 401 |
+| POST /api/auth/login with disallowed origin | 403 |
+
+Remaining direct security checks include cross-account notification ownership and attempting to accept a withdrawn offer. Review dependency audit findings and run final browser integration tests before release.
+
+## 12. Troubleshooting
+
+| Symptom | Action |
+| --- | --- |
+| Port 3000 or 5001 already in use | Stop the previous development server; inspect listeners with `lsof -nP -iTCP:3000 -sTCP:LISTEN` or the corresponding 5001 command |
+| ECONNREFUSED 127.0.0.1:27017 | Start local MongoDB and verify connectivity |
+| API health returns 503 | Check MongoDB connection and environment settings |
+| Login rejected | Check the actual account password, activation and suspension status |
+| CSRF or CORS rejection | Use the configured frontend origin exactly |
+| Activation email missing | Verify email mode and local Mailpit/SMTP availability |
+| Old image missing | Upload storage is local and excluded from source archives |
+| npm audit warnings | Review affected packages; do not blindly use `npm audit fix --force` |
+
+## 13. Team collaboration
+
+**Team 17:** Norah Al Diri, Lama Alothman and Joud Alqarni.
+
+Phase 5 was developed collaboratively. Integration responsibilities were distributed through feature branches and reviewed pull requests. The allocation below describes Git integration responsibilities rather than exclusive authorship of every line.
+
+| Member | Integration responsibility |
+| --- | --- |
+| Lama | Foundation, authentication, registration, database setup, tests, documentation and final integration |
+| Norah | Request/category APIs, photo uploads, customer and freelancer interfaces, offers and reviews |
+| Joud | Repair workflows, administration, reports, notifications and security middleware |
+
+```mermaid
+flowchart LR
+    D[develop: Phase 4 base] --> S[phase5/staging]
+    L[Lama feature branches] --> S
+    N[Norah feature branches] --> S
+    J[Joud feature branches] --> S
+    S -->|Final integration and tests| V[develop]
+    V -->|Approved release PR| M[main]
+```
+
+Each member stages only assigned files, reviews changes, creates meaningful commits, pushes feature branches and opens pull requests against `phase5/staging`. The final integration is merged after dependent features. The intended release path is staging to develop, then develop to main after verification and approval. Intermediate branches may not be runnable until shared dependencies are integrated.
+
+## 14. Limitations and future work
+
+- Notifications use polling, not WebSockets; other dashboard data may require a refresh after another user's action.
+- Local upload storage is not shared across machines or deployment instances.
+- Some security controls have source-level review but still require direct API verification.
+- Multi-document workflow concurrency, comprehensive accessibility, performance and production deployment have not been fully verified.
+- The frontend dependency installation reported two high-severity audit findings during local setup; their current status requires review.
+- The application records responsible outcomes; it does not arrange physical recycling or donation logistics.
+
+Future improvements include real-time updates, shared object storage, broader end-to-end tests, stronger concurrency guarantees and deployment hardening.
+
+## 15. Documentation and AI disclosure
+
+- [Phase 4 archived README](docs/README-Phase4.md) — original frontend prototype documentation.
+- [AI usage disclosure](AI_USAGE.md) — assistance, validation and team responsibilities. Update the Phase 5 section with actual usage and evidence before submission.
+
+AI assistance, including ChatGPT GPT-6.2, supported implementation guidance, debugging, integration, testing and documentation. The team remains responsible for reviewing, validating and understanding the submitted code.
+
+Never include private `.env` files, credentials, `node_modules`, build artifacts or private uploads in the submitted source archive. Preserve dependency lock files and the environment template.
+
+## 16. Detailed implementation guide
+
+This section is a developer reference for the integrated source snapshot. It describes implementation responsibilities, not a claim that each path has passed an independent end-to-end test.
+
+### Frontend data flow
+
+```mermaid
+sequenceDiagram
+    participant P as Route component
+    participant H as Query hook
+    participant A as API client
+    participant S as Express service
+    participant D as MongoDB
+    P->>H: Request role-specific data
+    H->>A: Fetch with session credentials
+    A->>S: HTTP request
+    S->>D: Validate and query owned resources
+    D-->>S: Documents
+    S-->>A: Sanitized JSON
+    A-->>H: Parsed result
+    H-->>P: Render loading, error or data
+```
+
+| Module | Responsibility |
+| --- | --- |
+| `src/context/AuthContext.jsx` | Session hydration and authentication state |
+| `src/lib/api.js` | Shared HTTP transport and error handling |
+| `src/lib/authApi.js` | Account-related API calls |
+| `src/lib/sallihhaApi.js` | Domain API calls across workspaces |
+| `src/routes/__root.jsx` | Application providers and root rendering |
+| `src/components/layout/AppShell.jsx` | Shared role navigation and workspace layout |
+| `src/components/ReportDialog.jsx` | Report form and evidence submission |
+| `src/components/NotificationBell.jsx` | Notification menu and read actions |
+| `src/components/ProgressTracker.jsx` | Visual repair progress |
+| `src/components/ConfirmDialog.jsx` | Confirmation of consequential actions |
+| `src/hooks/useCustomerData.js` | Customer workspace queries |
+| `src/hooks/useRequestDetails.js` | Request details and related actions |
+| `src/hooks/useFreelancerData.js` | Freelancer workspace data and mutations |
+| `src/hooks/useAdminData.js` | Administrative dashboard and user data |
+| `src/hooks/useAdminCategories.js` | Category management |
+| `src/hooks/useAdminFreelancers.js` | Freelancer inspection |
+| `src/hooks/useAdminReports.js` | Moderation queries and actions |
+| `src/hooks/useNotifications.js` | Notification polling and read-state updates |
+
+### Backend service contracts
+
+Controllers translate HTTP input into service calls. Services enforce domain rules and use Mongoose models. Validators and middleware reject invalid input before business operations where applicable. The following function inventory is extracted from the source files; function names are not public HTTP endpoints.
+
+#### `adminService.js`
+
+Source: [`server/services/adminService.js`](server/services/adminService.js).
+
+- `getAdminUsers()`
+- `getAdminUser()`
+- `setUserStatus()`
+- `getAdminCategories()`
+- `addCategory()`
+- `updateCategory()`
+- `removeCategory()`
+- `getAdminReports()`
+- `getAdminReport()`
+- `markReportReviewed()`
+- `resolveReport()`
+- `getAdminFreelancers()`
+- `getAdminFreelancer()`
+- `getAdminDashboard()`
+
+#### `auditService.js`
+
+Source: [`server/services/auditService.js`](server/services/auditService.js).
+
+- `sanitizeAuditLog()`
+- `createAuditLog()`
+- `getAuditLogs()`
+
+#### `authService.js`
+
+Source: [`server/services/authService.js`](server/services/authService.js).
+
+- `sanitizeUser()`
+- `registerUser()`
+- `activateAccount()`
+- `resendActivation()`
+- `loginUser()`
+- `logoutUser()`
+
+#### `categoryService.js`
+
+Source: [`server/services/categoryService.js`](server/services/categoryService.js).
+
+- `sanitizeCategory()`
+- `getActiveCategories()`
+
+#### `emailService.js`
+
+Source: [`server/services/emailService.js`](server/services/emailService.js).
+
+- `verifyEmailConnection()`
+- `sendEmail()`
+- `sendActivationEmail()`
+
+#### `freelancerService.js`
+
+Source: [`server/services/freelancerService.js`](server/services/freelancerService.js).
+
+- `getRelevantRequests()`
+- `getRelevantRequest()`
+- `getAssignedRepairs()`
+- `getAssignedRepair()`
+- `getOwnProfile()`
+- `updateOwnProfile()`
+- `getPublicFreelancerProfile()`
+
+#### `notificationService.js`
+
+Source: [`server/services/notificationService.js`](server/services/notificationService.js).
+
+- `sanitizeNotification()`
+- `createNotification()`
+- `notifySafely()`
+- `getUserNotifications()`
+- `markNotificationRead()`
+- `markAllNotificationsRead()`
+
+#### `offerService.js`
+
+Source: [`server/services/offerService.js`](server/services/offerService.js).
+
+- `sanitizeOffer()`
+- `createOffer()`
+- `getFreelancerOffers()`
+- `withdrawOffer()`
+- `getCustomerRequestOffers()`
+- `acceptOffer()`
+- `rejectOffer()`
+
+#### `repairService.js`
+
+Source: [`server/services/repairService.js`](server/services/repairService.js).
+
+- `advanceRepairStage()`
+- `completeRepair()`
+- `markUnrepairable()`
+- `chooseCustomerOutcome()`
+
+#### `reportService.js`
+
+Source: [`server/services/reportService.js`](server/services/reportService.js).
+
+- `sanitizeReport()`
+- `createReport()`
+- `getUserReports()`
+- `getReportEvidence()`
+
+#### `requestService.js`
+
+Source: [`server/services/requestService.js`](server/services/requestService.js).
+
+- `sanitizeRequest()`
+- `createRepairRequest()`
+- `getCustomerRequests()`
+- `getCustomerRequest()`
+- `getRequestPhoto()`
+
+#### `reviewService.js`
+
+Source: [`server/services/reviewService.js`](server/services/reviewService.js).
+
+- `sanitizeReview()`
+- `createReview()`
+- `getRequestReview()`
+- `getFreelancerReviews()`
+
+## 17. Database field reference
+
+The tables below list the declared top-level schema fields. Mongoose also supplies document identifiers and, where enabled, timestamps. Required flags and defaults are schema-level rules; service-level checks can impose additional restrictions.
+
+### ActivationToken
+
+Source: [`server/models/ActivationToken.js`](server/models/ActivationToken.js).
+
+| Field | Declared type | Selected constraints |
+| --- | --- | --- |
+| `userId` | `ObjectId` | required = true; unique = true; ref = "User" |
+| `tokenHash` | `String` | required = true; unique = true; select = false |
+| `expiresAt` | `Date` | required = true |
+| `usedAt` | `Date` | default = null |
+
+### AuditLog
+
+Source: [`server/models/AuditLog.js`](server/models/AuditLog.js).
+
+| Field | Declared type | Selected constraints |
+| --- | --- | --- |
+| `actorId` | `ObjectId` | required = true; ref = "User" |
+| `action` | `String` | required = true; maxlength = 500 |
+| `targetType` | `String` | required = true; enumerated values |
+| `targetId` | `ObjectId` | required = true |
+| `at` | `Date` | default = Date.now |
+
+### Category
+
+Source: [`server/models/Category.js`](server/models/Category.js).
+
+| Field | Declared type | Selected constraints |
+| --- | --- | --- |
+| `name` | `String` | required = [true; maxlength = 40 |
+| `active` | `Boolean` | default = true |
+
+### Notification
+
+Source: [`server/models/Notification.js`](server/models/Notification.js).
+
+| Field | Declared type | Selected constraints |
+| --- | --- | --- |
+| `userId` | `ObjectId` | required = true; ref = "User" |
+| `type` | `String` | required = true; enumerated values |
+| `message` | `String` | required = true; maxlength = 500 |
+| `requestId` | `ObjectId` | default = null; ref = "RepairRequest" |
+| `read` | `Boolean` | default = false |
+| `readAt` | `Date` | default = null |
+
+### Offer
+
+Source: [`server/models/Offer.js`](server/models/Offer.js).
+
+| Field | Declared type | Selected constraints |
+| --- | --- | --- |
+| `requestId` | `ObjectId` | required = true; ref = "RepairRequest" |
+| `freelancerId` | `ObjectId` | required = true; ref = "User" |
+| `price` | `Number` | required = true; min = 0.01; max = 100000 |
+| `note` | `String` | maxlength = 500; default = "" |
+| `status` | `String` | default = "Pending"; enumerated values |
+
+### RepairRequest
+
+Source: [`server/models/RepairRequest.js`](server/models/RepairRequest.js).
+
+| Field | Declared type | Selected constraints |
+| --- | --- | --- |
+| `customerId` | `ObjectId` | required = true; ref = "User" |
+| `categoryId` | `ObjectId` | required = true; ref = "Category" |
+| `title` | `String` | required = true; maxlength = 80 |
+| `deviceModel` | `String` | maxlength = 60; default = "" |
+| `description` | `String` | required = true; minlength = 20; maxlength = 1000 |
+| `photos` | `Array` | required = true; custom validation |
+| `status` | `String` | default = "Awaiting Offers"; enumerated values |
+| `stage` | `String` | default = null; enumerated values |
+| `assignedFreelancerId` | `ObjectId` | default = null; ref = "User" |
+| `acceptedOfferId` | `ObjectId` | default = null; ref = "Offer" |
+| `outcome` | `String` | default = null; enumerated values |
+| `history` | `Array` | default = [] |
+| `closedAt` | `Date` | default = null |
+| `removed` | `Boolean` | default = false |
+
+### Report
+
+Source: [`server/models/Report.js`](server/models/Report.js).
+
+| Field | Declared type | Selected constraints |
+| --- | --- | --- |
+| `reporterId` | `ObjectId` | required = true; ref = "User" |
+| `targetType` | `String` | required = true; enumerated values |
+| `targetId` | `ObjectId` | required = true |
+| `reason` | `String` | required = true; enumerated values |
+| `description` | `String` | required = true; minlength = 10; maxlength = 1000 |
+| `evidence` | `Array` | default = []; custom validation |
+| `status` | `String` | default = "Open"; enumerated values |
+| `moderationAction` | `String` | default = null; enumerated values |
+| `decision` | `String` | maxlength = 500; default = "" |
+| `decisionNote` | `String` | maxlength = 1000; default = "" |
+| `decidedBy` | `ObjectId` | default = null; ref = "User" |
+| `decidedAt` | `Date` | default = null |
+
+### Review
+
+Source: [`server/models/Review.js`](server/models/Review.js).
+
+| Field | Declared type | Selected constraints |
+| --- | --- | --- |
+| `requestId` | `ObjectId` | required = true; unique = true; ref = "RepairRequest" |
+| `customerId` | `ObjectId` | required = true; ref = "User" |
+| `freelancerId` | `ObjectId` | required = true; ref = "User" |
+| `rating` | `Number` | required = true; min = 1; max = 5; custom validation |
+| `text` | `String` | maxlength = 500; default = "" |
+
+### Session
+
+Source: [`server/models/Session.js`](server/models/Session.js).
+
+| Field | Declared type | Selected constraints |
+| --- | --- | --- |
+| `userId` | `ObjectId` | required = true; ref = "User" |
+| `tokenHash` | `String` | required = true; unique = true; select = false |
+| `lastActivity` | `Date` | required = true; default = Date.now |
+| `expiresAt` | `Date` | required = true |
+| `absoluteExpiresAt` | `Date` | required = true |
+
+### User
+
+Source: [`server/models/User.js`](server/models/User.js).
+
+| Field | Declared type | Selected constraints |
+| --- | --- | --- |
+| `name` | `String` | required = [true; maxlength = 100 |
+| `email` | `String` | required = [true; unique = true |
+| `phone` | `String` | required = [true |
+| `passwordHash` | `String` | required = true; select = false |
+| `role` | `String` | required = true; enumerated values |
+| `status` | `String` | default = "Pending Activation"; enumerated values |
+| `categoryIds` | `Array` | default = []; ref = "Category"; custom validation |
+| `bio` | `String` | maxlength = 400; default = "" |
+| `city` | `String` | maxlength = 100; default = "" |
+| `joinedAt` | `Date` | default = Date.now |
+
+### State and integrity rules
+
+| Entity | Allowed values / constraint |
+| --- | --- |
+| User role | customer, freelancer, admin |
+| User status | Pending Activation, Active, Suspended |
+| Request status | Awaiting Offers, In Progress, Awaiting Customer Decision, Closed |
+| Repair stage | Diagnosis Confirmed, In Repair, Ready for Pickup |
+| Offer status | Pending, Accepted, Rejected, Not Selected, Withdrawn |
+| Final outcome | Completed, Returned to Customer, Donated, Reused for Parts, Recycled |
+| Report status | Open, Reviewed, Resolved |
+| Moderation action | dismiss, remove-content, suspend-account |
+| Offer price | SAR 0.01–100,000, rounded to two decimal places |
+| Review rating | Integer 1–5; one review per request |
+
+## 18. API usage examples and operational workflows
+
+Examples are illustrative, using placeholder identifiers and local development accounts. They are not captured production responses. Replace placeholders locally; never commit session cookies or passwords.
+
+### Authentication and session lifecycle
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant A as Auth API
+    participant M as MongoDB
+    participant E as Email service
+    U->>A: Register
+    A->>M: Store account and activation token hash
+    A->>E: Send activation link
+    U->>A: Activate with token
+    A->>M: Update account status
+    U->>A: Login
+    A->>M: Validate credentials and create session
+    A-->>U: HTTP-only session cookie
+    U->>A: Logout
+    A->>M: Remove session
+```
+
+For local testing, use a cookie jar stored outside the repository. The login endpoint accepts an email and password. The activation endpoint accepts a token. A resend request accepts an email. A successful resend response does not establish whether an account exists.
 
 ```bash
-git fetch origin
+curl -i http://localhost:5001/api/health
+curl -i http://localhost:5001/api/auth/me
 ```
 
-Switch to the integration branch:
+Without a session, the second request should be rejected. Use the browser login flow to establish a session for interactive tests.
 
-```bash
-git switch develop
+### Domain request bodies
+
+The following examples show JSON bodies for selected endpoints. Send them with `Content-Type: application/json`, a valid session, and the configured frontend origin for mutations.
+
+| Method and endpoint | Example body | Expected effect on valid input |
+| --- | --- | --- |
+| POST `/auth/activate` | `{"token":"<activation-token>"}` | Activate eligible account |
+| POST `/auth/resend-activation` | `{"email":"customer@example.test"}` | Request another activation email |
+| POST `/freelancer/requests/:id/offers` | `{"price":280,"note":"Screen replacement"}` | Create pending offer |
+| PATCH `/offers/:id/accept` | No domain fields | Assign freelancer and start repair |
+| PATCH `/offers/:id/reject` | No domain fields | Reject pending offer |
+| PATCH `/freelancer/repairs/:id/stage` | `{"stage":"In Repair","note":"Parts received"}` | Advance eligible repair |
+| PATCH `/requests/:id/outcome` | `{"outcome":"Recycled"}` | Record customer decision |
+| POST `/requests/:id/review` | `{"rating":5,"text":"Good service"}` | Record eligible review |
+| PATCH `/notifications/:id/read` | No domain fields | Mark owned notification read |
+| PATCH `/admin/users/:id/status` | `{"status":"Suspended"}` | Suspend eligible account |
+
+### Multipart upload contract
+
+Repair request creation uses multipart form data, including category, title, optional model, description and photo files. Reports use multipart form data when attaching evidence. Do not encode uploaded files as JSON or manually set a multipart boundary when using browser FormData.
+
+| Upload | Maximum count | Per-file limit | Accepted formats |
+| --- | ---: | ---: | --- |
+| Repair photos | 4 (minimum 1) | 5 MiB | JPEG, PNG, WebP |
+| Report evidence | 1 (optional) | 5 MiB | JPEG, PNG, WebP, PDF |
+
+### Notification event reference
+
+- `NEW_OFFER`
+- `OFFER_ACCEPTED`
+- `OFFER_REJECTED`
+- `PROGRESS_UPDATED`
+- `REPAIR_COMPLETED`
+- `REPAIR_UNREPAIRABLE`
+- `OUTCOME_RECORDED`
+- `REPORT_RESOLVED`
+- `ACCOUNT_STATUS_CHANGED`
+
+### Security configuration reference
+
+| Control | Configured value |
+| --- | --- |
+| bcrypt rounds | 12 |
+| Password minimum | 8 characters |
+| Password maximum | 72 bytes |
+| Session inactivity | 30 minutes |
+| Absolute session lifetime | 24 hours |
+| Activation token lifetime | 24 hours |
+| Random token length | 32 bytes |
+| Session cookie | `sallihha_session` |
+| Cookie flags | HttpOnly, SameSite Strict, Secure in production |
+| Login rate limit | 10 per 15 minutes |
+| Registration rate limit | 10 per hour |
+| Activation rate limit | 20 per 15 minutes |
+| Resend rate limit | 5 per 15 minutes |
+
+## 19. Automated test inventory
+
+The frontend suite includes legacy domain-rule tests and a route-matching test; these do not exercise every live REST endpoint. Backend authorization tests exercise role middleware, while model tests connect to a dedicated local MongoDB database. The inventory below is derived from the test source, not a new test run.
+
+### `server/tests/authorization.test.js`
+
+1. Unauthenticated users are rejected
+2. Admin can access admin routes
+3. Customer cannot access admin routes
+4. Freelancer cannot access admin routes
+5. Customer can access customer routes
+6. Freelancer cannot access customer routes
+7. Freelancer can access freelancer routes
+8. Customer cannot access freelancer routes
+9. Multiple allowed roles are supported
+
+### `server/tests/models.test.js`
+
+1. Category rejects an empty name
+2. Category names are case-insensitively unique
+3. User rejects an invalid email
+4. Freelancer requires at least one category
+5. Duplicate user emails are rejected
+6. Repair request requires a valid description
+7. Repair request requires at least one photo
+8. Offer rejects a negative price
+9. Duplicate pending offers are rejected
+10. Rejected offers can be resubmitted
+11. Only one accepted offer per request is allowed
+12. Review rejects ratings outside 1 to 5
+13. Only one review per repair is allowed
+14. Report rejects an invalid reason
+
+### `src/test/app-routing.test.jsx`
+
+1. matches a page for / instead of falling back to not found
+
+### `src/test/auth.test.js`
+
+Includes a parameterized role test for customer, freelancer and admin.
+
+1. rejects incorrect credentials
+2. requires email and password
+3. blocks suspended accounts
+4. blocks accounts pending activation
+5. provides the inactive error field
+6. accepts case-insensitive email addresses
+
+### `src/test/sallihha.test.js`
+
+1. detects roles and blocks suspended or inactive accounts
+2. accepts one offer and marks competing offers Not Selected
+3. prevents accepting another offer on an assigned request
+4. rejects a pending offer without closing the request
+5. allows resubmission after a rejected offer
+6. prevents duplicate pending offers
+7. shows freelancers only matching available requests
+8. enforces sequential repair stages
+9. requires Ready for Pickup before completing repair
+10. requires customer decision for unrepairable devices
+11. allows reviews only for completed repairs
+12. creates a review for an eligible completed repair
+13. rejects invalid review ratings
+14. allows admin to suspend a user and records audit
+15. records category creation in audit log
+16. allows admin to dismiss a report
+17. rejects unknown moderation actions
+18. prevents non-admin users from moderating reports
+
+## 20. Final acceptance checklist
+
+Use a dedicated development database and new test accounts or approved seed accounts. Record the commit hash, date, tester, expected result and actual result. The boxes below are intentionally unchecked until the final merged snapshot is verified.
+
+### Accounts
+
+- [ ] Register and activate a customer
+- [ ] Register and activate a freelancer
+- [ ] Reject invalid credentials
+- [ ] Verify logout and protected-route behavior
+- [ ] Verify suspended account cannot continue using an existing session
+
+### Customer and freelancer
+
+- [ ] Create a new request with valid photos
+- [ ] Reject invalid or oversized uploads
+- [ ] Verify matching categories
+- [ ] Submit and withdraw an offer
+- [ ] Accept an eligible pending offer
+- [ ] Reject a withdrawn offer via direct API
+- [ ] Advance repair stages in sequence
+- [ ] Complete a repair and submit one review
+- [ ] Record an unrepairable outcome
+
+### Administration and notifications
+
+- [ ] Filter dashboard data
+- [ ] Suspend and reactivate an account
+- [ ] Create and update a category
+- [ ] Submit a report with evidence
+- [ ] Review and resolve a report
+- [ ] Verify audit record
+- [ ] Verify notification read state persists
+- [ ] Reject cross-account notification modification
+
+### Release
+
+- [ ] Compare merged source against approved integration archive
+- [ ] Review dependency audit findings
+- [ ] Run client and SSR build
+- [ ] Run all 51 automated tests
+- [ ] Confirm no secrets or private uploads are tracked
+- [ ] Review README and AI usage disclosure
+- [ ] Approve final release pull request
+
+## 21. Source file map
+
+<details>
+<summary>Expand source inventory</summary>
+
+The paths below are from the approved Phase 5 archive. Generated route files may be excluded by repository policy. Local environment files, dependency folders and uploads are intentionally omitted.
+
+```text
+server/.env.example
+server/app.js
+server/config/auth.js
+server/config/cookie.js
+server/config/db.js
+server/config/evidence.js
+server/config/upload.js
+server/controllers/adminController.js
+server/controllers/authController.js
+server/controllers/categoryController.js
+server/controllers/freelancerController.js
+server/controllers/notificationController.js
+server/controllers/offerController.js
+server/controllers/repairController.js
+server/controllers/reportController.js
+server/controllers/requestController.js
+server/controllers/reviewController.js
+server/index.js
+server/middleware/authenticate.js
+server/middleware/authorize.js
+server/middleware/csrfProtection.js
+server/middleware/errorHandler.js
+server/middleware/notFound.js
+server/middleware/rateLimiter.js
+server/middleware/uploadEvidence.js
+server/middleware/uploadPhotos.js
+server/models/ActivationToken.js
+server/models/AuditLog.js
+server/models/Category.js
+server/models/Notification.js
+server/models/Offer.js
+server/models/RepairRequest.js
+server/models/Report.js
+server/models/Review.js
+server/models/Session.js
+server/models/User.js
+server/package-lock.json
+server/package.json
+server/routes/adminRoutes.js
+server/routes/authRoutes.js
+server/routes/categoryRoutes.js
+server/routes/freelancerRoutes.js
+server/routes/notificationRoutes.js
+server/routes/offerRoutes.js
+server/routes/reportRoutes.js
+server/routes/requestRoutes.js
+server/routes/reviewRoutes.js
+server/scripts/init-db.js
+server/scripts/seed.js
+server/services/adminService.js
+server/services/auditService.js
+server/services/authService.js
+server/services/categoryService.js
+server/services/emailService.js
+server/services/freelancerService.js
+server/services/notificationService.js
+server/services/offerService.js
+server/services/repairService.js
+server/services/reportService.js
+server/services/requestService.js
+server/services/reviewService.js
+server/tests/authorization.test.js
+server/tests/models.test.js
+server/utils/AppError.js
+server/utils/evidenceStorage.js
+server/utils/password.js
+server/utils/photoStorage.js
+server/utils/token.js
+server/validators/adminValidator.js
+server/validators/authValidator.js
+server/validators/offerValidator.js
+server/validators/profileValidator.js
+server/validators/repairValidator.js
+server/validators/reportValidator.js
+server/validators/requestValidator.js
+server/validators/reviewValidator.js
+src/assets/logo.png
+src/components/ConfirmDialog.jsx
+src/components/NotificationBell.jsx
+src/components/ProgressTracker.jsx
+src/components/ReportDialog.jsx
+src/components/layout/AppShell.jsx
+src/components/layout/AuthLayout.jsx
+src/components/layout/SiteFooter.jsx
+src/components/shared.jsx
+src/components/ui/alert-dialog.jsx
+src/components/ui/button.jsx
+src/components/ui/checkbox.jsx
+src/components/ui/dialog.jsx
+src/components/ui/dropdown-menu.jsx
+src/components/ui/input.jsx
+src/components/ui/label.jsx
+src/components/ui/radio-group.jsx
+src/components/ui/select.jsx
+src/components/ui/separator.jsx
+src/components/ui/sheet.jsx
+src/components/ui/skeleton.jsx
+src/components/ui/tabs.jsx
+src/components/ui/textarea.jsx
+src/components/ui/toggle.jsx
+src/components/ui/tooltip.jsx
+src/context/AuthContext.jsx
+src/data/seed.js
+src/hooks/useAdminCategories.js
+src/hooks/useAdminData.js
+src/hooks/useAdminFreelancers.js
+src/hooks/useAdminReports.js
+src/hooks/useCustomerData.js
+src/hooks/useFreelancerData.js
+src/hooks/useNotifications.js
+src/hooks/useRequestDetails.js
+src/lib/api.js
+src/lib/authApi.js
+src/lib/error-capture.js
+src/lib/error-page.js
+src/lib/head.js
+src/lib/sallihha.js
+src/lib/sallihhaApi.js
+src/lib/utils.js
+src/routeTree.gen.ts
+src/router.jsx
+src/routes/__root.jsx
+src/routes/activate.jsx
+src/routes/admin.categories.jsx
+src/routes/admin.freelancers.jsx
+src/routes/admin.index.jsx
+src/routes/admin.jsx
+src/routes/admin.reports.jsx
+src/routes/admin.users.jsx
+src/routes/customer.freelancers.$id.jsx
+src/routes/customer.history.jsx
+src/routes/customer.index.jsx
+src/routes/customer.jsx
+src/routes/customer.requests.$id.jsx
+src/routes/customer.requests.index.jsx
+src/routes/customer.requests.new.jsx
+src/routes/demo.jsx
+src/routes/freelancer.index.jsx
+src/routes/freelancer.jsx
+src/routes/freelancer.offers.jsx
+src/routes/freelancer.profile.jsx
+src/routes/freelancer.repairs.$id.jsx
+src/routes/freelancer.repairs.index.jsx
+src/routes/freelancer.requests.$id.jsx
+src/routes/freelancer.requests.index.jsx
+src/routes/index.jsx
+src/routes/login.jsx
+src/routes/signup.jsx
+src/server.js
+src/start.js
+src/styles.css
+src/test/app-routing.test.jsx
+src/test/auth.test.js
+src/test/sallihha.test.js
 ```
 
-Update it:
-
-```bash
-git pull --ff-only origin develop
-```
-
-Preserve any uncommitted local changes before switching branches or pulling updates.
-
-### Automated Tests Fail
-
-Run:
-
-```bash
-npx vitest run
-```
-
-Inspect the failing test and reported error.
-
-Confirm that the required dependencies are installed.
+</details>
 
 ---
 
-## 21. Prototype Limitations
-
-The current Phase 4 implementation is an academic front-end prototype.
-
-Its limitations include:
-
-- Demo data is stored locally in the browser.
-- Changes are not automatically synchronized between browsers or devices.
-- The prototype does not use a production database.
-- Authentication and sessions are simulated for demonstration.
-- Client-side role checks do not replace server-side authorization.
-- Browser localStorage is not suitable for production credential storage.
-- The recorded automated tests do not cover every browser interaction.
-- The project is not presented as a production-deployed service.
-
-These limitations distinguish the prototype from a production-ready marketplace.
-
----
-
-## 22. AI Usage Disclosure
-
-The team used **ChatGPT (GPT-6)** during Phase 4 development for implementation assistance, debugging, testing support, Git integration, and documentation.
-
-The repository includes a separate file:
-
-`AI_USAGE.md`
-
-It documents the shared AI conversation, artifact groups, affected source files, and relevant development evidence.
-
-The shared conversation is identified as `C01`, and the associated artifact groups are identified as `A01–A16`.
-
-The signed AI Usage Declaration and complete AI Evidence ZIP are submitted separately through Blackboard.
-
-All team members remain responsible for understanding and explaining the work they contributed.
-
----
-
-## 23. Repository Information
-
-**Repository:** https://github.com/5cvi9/Sallihha-SWE363
-
-**Course:** SWE 363 — Web Engineering
-
-**Project:** Sallihha — Electronic Device Repair Marketplace
-
-**Team:** 17
-
-**Section:** F11
-
-**Phase:** Phase 4 — Front-End
-
----
-
-## 24. Conclusion
-
-Sallihha provides a structured front-end prototype for an electronic device repair marketplace.
-
-The application combines customer repair requests, freelancer offers, repair tracking, repair outcomes, reviews, and administrative management within a shared web interface.
-
-Its architecture separates reusable components, role-specific routes, shared state, business rules, and automated tests.
-
-The Phase 4 implementation demonstrates the integration of independently developed features into a unified React application and provides a foundation for further development.
+**Sallihha · SWE 363 · Team 17**  
+Repair with transparency. Choose responsible outcomes.
