@@ -8,11 +8,11 @@
 
 ![Phase](https://img.shields.io/badge/Milestone-Phase%205-087E83) ![React](https://img.shields.io/badge/React-19-149ECA) ![Express](https://img.shields.io/badge/Express-5-333333) ![MongoDB](https://img.shields.io/badge/Database-MongoDB-47A248)
 
-**SWE 363 — Web Engineering · Team 17 · Section F11**  
+**SWE 363 — Web Engineering · Team 17 · Section F11**
 **Phase 5 — Full-Stack Integration**
-git add -- README.md docs/README-Phase4.md
-git status --short
-git diff --cached --stat
+
+![Tests](https://img.shields.io/badge/Automated%20tests-51%2F51-brightgreen) ![Audit](https://img.shields.io/badge/npm%20audit-0%20reported%20findings-brightgreen)
+
 ## Table of contents
 
 - [Overview and objectives](#1-overview-and-objectives)
@@ -153,7 +153,7 @@ The frontend is responsible for presentation, navigation, form feedback and API 
 | Layer | Technologies | Purpose |
 | --- | --- | --- |
 | UI | React 19, Tailwind CSS, Radix UI, Lucide | Responsive role-specific interfaces |
-| Routing and build | TanStack Start, TanStack Router, Vite 8 | File-based routing and client/SSR builds |
+| Routing and build | TanStack Start, TanStack Router, Vite 8.4.0 | File-based routing and client/SSR builds |
 | Server state | TanStack Query 5 | Fetching, caching, mutations and invalidation |
 | Visualization | Recharts | Administrative charts |
 | API | Node.js, Express 5 | REST endpoints and middleware |
@@ -161,6 +161,7 @@ The frontend is responsible for presentation, navigation, form feedback and API 
 | Security | bcrypt, cookie-parser, cors, express-rate-limit | Account and request protection |
 | Uploads | Multer, file-type | Multipart parsing and content validation |
 | Email | Nodemailer | Activation messages |
+| Validation dependency | Zod 4.6.7 | Frontend dependency; backend uses dedicated validators and Mongoose |
 | Testing | Vitest, Node.js test runner | Frontend and backend automated tests |
 
 ## 5. Database design
@@ -278,7 +279,7 @@ Local base URL: `http://localhost:5001/api`. Paths below are relative to this ba
 | --- | --- | --- |
 | POST | `/reports` | `submitReport` |
 | GET | `/reports` | `listReports` |
-| GET | `/reports/:id/evidence/:filename` | `Route handler` |
+| GET | `/reports/:id/evidence/:filename` | `getEvidence` |
 
 ### Notifications
 
@@ -286,7 +287,7 @@ Local base URL: `http://localhost:5001/api`. Paths below are relative to this ba
 | --- | --- | --- |
 | GET | `/notifications` | `listNotifications` |
 | PATCH | `/notifications/read-all` | `markAllRead` |
-| PATCH | `/notifications/:id/read` | `Route handler` |
+| PATCH | `/notifications/:id/read` | `markRead` |
 
 ### Administration
 
@@ -320,6 +321,7 @@ Local base URL: `http://localhost:5001/api`. Paths below are relative to this ba
 | 403 | Forbidden role, resource action or request origin |
 | 404 | Resource or endpoint not found |
 | 409 | Conflict with existing data or workflow state |
+| 413 | JSON payload exceeds the configured limit |
 | 429 | Rate limit exceeded |
 | 500 / 503 | Server error or unavailable service |
 
@@ -360,7 +362,7 @@ cd Sallihha-SWE363
 # Select the approved Phase 5 branch if it has not yet been merged to main.
 npm ci
 npm --prefix server ci
-cp server/.env.example server/.env
+test -f server/.env || cp server/.env.example server/.env
 ```
 
 Do not overwrite an existing private `.env` without backing it up. Never commit credentials.
@@ -396,6 +398,17 @@ Fill the three seed passwords with distinct valid local passwords before running
 | SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASSWORD | Additional settings for real SMTP mode; add locally when needed |
 | SEED_*_PASSWORD | Local demonstration account passwords |
 | VITE_API_BASE_URL | Optional frontend environment variable; defaults to `http://localhost:5001/api` |
+
+Mailpit mode uses the fixed SMTP address `127.0.0.1:1025` in `emailService.js`; SMTP environment variables apply to `smtp` mode, not Mailpit mode.
+
+On macOS with Homebrew, install and start Mailpit before registering a new account:
+
+```bash
+brew install mailpit
+brew services start mailpit
+```
+
+Open [the local Mailpit inbox](http://127.0.0.1:8025), register an account and follow its activation link. If email delivery fails, use the resend activation flow after restoring the mail service. Run only one Mailpit instance and one backend listener.
 
 Mailpit uses localhost SMTP port 1025. Its usual web inbox is `http://localhost:8025`. Ethereal is a test transport, not real email delivery; the current UI does not expose its preview URL. Production SMTP requires valid credentials and transport settings. Mailpit and Ethereal are blocked in production mode.
 
@@ -503,7 +516,7 @@ npm run build               # Client and SSR build
 
 Backend model tests connect directly to `mongodb://127.0.0.1:27017/sallihha_test`. Start local MongoDB before running them; keep this database isolated from application data.
 
-### Recorded results from development snapshots
+### Final regression results — 1 December 2026
 
 | Suite | Passed | Failed |
 | --- | ---: | ---: |
@@ -512,7 +525,23 @@ Backend model tests connect directly to `mongodb://127.0.0.1:27017/sallihha_test
 | Backend models | 14 | 0 |
 | Total | 51 | 0 |
 
-These are previously observed development results, not a claim that the final merged commit has been tested. The client and SSR builds also succeeded in prior integration testing. Repeat all checks after merging the final Phase 5 integration branch.
+The integrated staging snapshot `7471010` (PR #59) was tested after the Vite and Zod upgrades on 1 December 2026. All 51 automated tests passed, with no failures or skipped backend tests. The Vite 8.4.0 client build completed in 892 ms and the SSR build in 474 ms. These timings describe compilation on the development machine, not application response latency.
+
+### Dependency security verification
+
+| Dependency | Previous version | Updated version | Result |
+| --- | --- | --- | --- |
+| Vite | 8.1.5 | 8.4.0 | Reported findings resolved |
+| Zod | 3.25.76 | 4.6.7 | Reported finding resolved |
+| Frontend audit | 2 high-severity findings | 0 findings | Passed |
+| Backend audit | 0 findings | 0 findings | Passed |
+
+```bash
+npm audit
+npm --prefix server audit
+```
+
+Both commands reported `found 0 vulnerabilities`. This is a dependency advisory check, not a comprehensive penetration test. The non-blocking `vite-tsconfig-paths` notice remains.
 
 ### Requirements-oriented verification matrix
 
@@ -538,7 +567,24 @@ The matrix describes verification targets and implementation locations; it is no
 | GET /api/requests without session | 401 |
 | POST /api/auth/login with disallowed origin | 403 |
 
-Remaining direct security checks include cross-account notification ownership and attempting to accept a withdrawn offer. Review dependency audit findings and run final browser integration tests before release.
+Remaining direct security checks include cross-account notification ownership and attempting to accept a withdrawn offer. The dependency findings were resolved in PR #59. The core browser workflows were exercised before the dependency upgrades; the subsequent automated regression suite passed.
+
+### Manual integration evidence
+
+The local browser walkthrough covered customer and freelancer login, request creation with a photo, matching requests, offer submission and acceptance, sequential repair progress, successful completion, customer review, notifications, administrator dashboards, category creation/deactivation, report submission/resolution, and new customer registration and activation. The report walkthrough did not establish a successful new evidence-file upload. Freelancer registration, suspension/session revocation, unrepairable outcomes and cross-account access checks remain outside the confirmed browser walkthrough.
+
+[Testing evidence index](docs/testing/phase5/README.md) · [Build evidence](docs/testing/phase5/build-output.txt)
+
+| Workflow | Screenshot evidence |
+| --- | --- |
+| Customer request | [Request posted](docs/testing/phase5/screenshots/04-request-posted.webp) |
+| Freelancer offer | [Offer submitted](docs/testing/phase5/screenshots/07-offer-sent.webp) |
+| Customer acceptance | [Offer accepted](docs/testing/phase5/screenshots/09-offer-accepted.webp) |
+| Repair progress | [Ready for pickup](docs/testing/phase5/screenshots/11-ready-for-pickup.webp) |
+| Administration | [Dashboard](docs/testing/phase5/screenshots/13-admin-dashboard.webp) |
+| Review | [Completed repair and review](docs/testing/phase5/screenshots/17-repair-completed-review.webp) |
+| Moderation | [Report resolved](docs/testing/phase5/screenshots/18-report-resolved.webp) |
+| Account activation | [Activation](docs/testing/phase5/screenshots/19-account-activated.webp) |
 
 ## 12. Troubleshooting
 
@@ -577,13 +623,23 @@ flowchart LR
 
 Each member stages only assigned files, reviews changes, creates meaningful commits, pushes feature branches and opens pull requests against `phase5/staging`. The final integration is merged after dependent features. The intended release path is staging to develop, then develop to main after verification and approval. Intermediate branches may not be runnable until shared dependencies are integrated.
 
+### Phase 5 contribution traceability
+
+| Member | Merged feature PRs | Scope |
+| --- | --- | --- |
+| Norah | #35–#42 | Request/category models, request API, uploads, customer UI, request details, freelancer API/UI and offers |
+| Joud | #43–#50 | Repair API/UI, admin API/UI, reports API/UI, notifications and security middleware |
+| Lama | #51–#59 | Foundation, authentication models/API/client, registration, documentation, database scripts/tests, integration and dependency remediation |
+
+The integrated source was verified at staging commit `7471010`. Individual AI assistance and artifact references are recorded in [AI_USAGE.md](AI_USAGE.md). Merge authorship and feature authorship are distinct.
+
 ## 14. Limitations and future work
 
 - Notifications use polling, not WebSockets; other dashboard data may require a refresh after another user's action.
 - Local upload storage is not shared across machines or deployment instances.
 - Some security controls have source-level review but still require direct API verification.
 - Multi-document workflow concurrency, comprehensive accessibility, performance and production deployment have not been fully verified.
-- The frontend dependency installation reported two high-severity audit findings during local setup; their current status requires review.
+- Dependency audits reported zero findings after PR #59; ongoing advisory monitoring and broader application security testing remain necessary.
 - The application records responsible outcomes; it does not arrange physical recycling or donation logistics.
 
 Future improvements include real-time updates, shared object storage, broader end-to-end tests, stronger concurrency guarantees and deployment hardening.
@@ -591,7 +647,7 @@ Future improvements include real-time updates, shared object storage, broader en
 ## 15. Documentation and AI disclosure
 
 - [Phase 4 archived README](docs/README-Phase4.md) — original frontend prototype documentation.
-- [AI usage disclosure](AI_USAGE.md) — assistance, validation and team responsibilities. Update the Phase 5 section with actual usage and evidence before submission.
+- [AI usage disclosure](AI_USAGE.md) — assistance, validation and team responsibilities for both phases. The shared Phase 5 ChatGPT conversation and original/final artifacts are separate Blackboard evidence deliverables.
 
 AI assistance, including ChatGPT GPT-6.2, supported implementation guidance, debugging, integration, testing and documentation. The team remains responsible for reviewing, validating and understanding the submitted code.
 
@@ -803,7 +859,7 @@ Source: [`server/models/Category.js`](server/models/Category.js).
 
 | Field | Declared type | Selected constraints |
 | --- | --- | --- |
-| `name` | `String` | required = [true; maxlength = 40 |
+| `name` | `String` | required = true; maxlength = 40 |
 | `active` | `Boolean` | default = true |
 
 ### Notification
@@ -901,9 +957,9 @@ Source: [`server/models/User.js`](server/models/User.js).
 
 | Field | Declared type | Selected constraints |
 | --- | --- | --- |
-| `name` | `String` | required = [true; maxlength = 100 |
-| `email` | `String` | required = [true; unique = true |
-| `phone` | `String` | required = [true |
+| `name` | `String` | required = true; maxlength = 100 |
+| `email` | `String` | required = true; unique = true |
+| `phone` | `String` | required = true |
 | `passwordHash` | `String` | required = true; select = false |
 | `role` | `String` | required = true; enumerated values |
 | `status` | `String` | default = "Pending Activation"; enumerated values |
@@ -986,6 +1042,139 @@ Repair request creation uses multipart form data, including category, title, opt
 | Repair photos | 4 (minimum 1) | 5 MiB | JPEG, PNG, WebP |
 | Report evidence | 1 (optional) | 5 MiB | JPEG, PNG, WebP, PDF |
 
+### Complete HTTP request and response examples
+
+The examples below follow the route handlers, validators and response serializers. Identifiers, timestamps and account details are illustrative. JSON examples labeled as excerpts omit unrelated fields. Use a separate cookie jar for each role; never share or commit it.
+
+#### Public category lookup — HTTP 200
+
+```bash
+curl -i http://localhost:5001/api/categories
+```
+
+```json
+{"success":true,"data":{"categories":[{"id":"507f1f77bcf86cd799439011","name":"Laptops","active":true}]}}
+```
+
+#### Register a customer — HTTP 201
+
+`POST /api/auth/register` with JSON and `Origin: http://localhost:3000`:
+
+```json
+{"name":"Example Customer","email":"customer@example.test","phone":"0500000000","role":"customer","password":"<local-password>","confirmPassword":"<local-password>"}
+```
+
+Replace both password placeholders with the same valid local password. Freelancer registration additionally requires `categoryIds`, an array of active category identifiers.
+
+Response excerpt when email delivery succeeds:
+
+```json
+{"success":true,"message":"Account created successfully. Please check your email to activate your account.","data":{"user":{"id":"507f1f77bcf86cd799439012","role":"customer","status":"Pending Activation"},"emailSent":true}}
+```
+
+If mail delivery fails, the account may still be created with `emailSent: false`. Activation and resend are separate operations.
+
+#### Login — HTTP 200
+
+`POST /api/auth/login` with JSON and the configured Origin:
+
+```json
+{"email":"customer@sallihha.sa","password":"<local-seed-password>"}
+```
+
+Response excerpt:
+
+```json
+{"success":true,"message":"Login successful.","data":{"user":{"id":"507f1f77bcf86cd799439012","role":"customer","status":"Active"},"session":{"expiresAt":"2026-12-01T10:30:00.000Z","absoluteExpiresAt":"2026-12-02T10:00:00.000Z"}}}
+```
+
+The response also sets the HTTP-only `sallihha_session` cookie. For command-line testing, save the cookie with curl's `-c` option and send it with `-b` on subsequent requests. Store the login JSON and cookie jar outside the repository with restricted permissions.
+
+```bash
+curl -i -c "$HOME/sallihha-customer.cookies" \
+  -H 'Origin: http://localhost:3000' \
+  -H 'Content-Type: application/json' \
+  --data-binary @"$HOME/sallihha-login.json" \
+  http://localhost:5001/api/auth/login
+```
+
+#### Create a repair request — HTTP 201
+
+Use an actual active category ID and a local image path:
+
+```bash
+curl -i -b "$HOME/sallihha-customer.cookies" \
+  -H 'Origin: http://localhost:3000' \
+  -F 'categoryId=507f1f77bcf86cd799439011' \
+  -F 'title=Cracked screen' \
+  -F 'deviceModel=Example laptop' \
+  -F 'description=The display is cracked and needs replacement.' \
+  -F 'photos=@/path/to/device.jpg' \
+  http://localhost:5001/api/requests
+```
+
+Response excerpt:
+
+```json
+{"success":true,"message":"Repair request posted successfully.","data":{"request":{"id":"507f1f77bcf86cd799439013","title":"Cracked screen","status":"Awaiting Offers","stage":null,"assignedFreelancerId":null,"acceptedOfferId":null}}}
+```
+
+The full request also includes protected photo URLs, ownership identifiers, history and timestamps.
+
+#### Submit an offer — HTTP 201
+
+`POST /api/freelancer/requests/507f1f77bcf86cd799439013/offers` with a matching freelancer session and JSON:
+
+```json
+{"price":233,"note":"Screen replacement"}
+```
+
+Response excerpt:
+
+```json
+{"success":true,"message":"Offer submitted successfully.","data":{"offer":{"id":"507f1f77bcf86cd799439014","requestId":"507f1f77bcf86cd799439013","price":233,"note":"Screen replacement","status":"Pending"}}}
+```
+
+#### Submit a review — HTTP 201
+
+`POST /api/requests/507f1f77bcf86cd799439013/review` with the owning customer's session after completion:
+
+```json
+{"rating":5,"text":"Excellent repair service."}
+```
+
+Response excerpt:
+
+```json
+{"success":true,"message":"Review submitted successfully.","data":{"review":{"requestId":"507f1f77bcf86cd799439013","rating":5,"text":"Excellent repair service."}}}
+```
+
+#### Submit a report — HTTP 201
+
+`POST /api/reports` accepts multipart fields `targetType`, `targetId`, `reason`, `description` and optional file `evidence`. A valid example uses target type `offer`, an existing offer ID, reason `Other`, and a description of at least 10 characters.
+
+Response excerpt:
+
+```json
+{"success":true,"message":"Report submitted successfully.","data":{"report":{"targetType":"offer","targetId":"507f1f77bcf86cd799439014","reason":"Other","status":"Open","evidence":[]}}}
+```
+
+#### Error responses
+
+`GET /api/auth/me` without a session — HTTP 401:
+
+```json
+{"success":false,"error":{"code":"AUTHENTICATION_REQUIRED","message":"Authentication is required."}}
+```
+
+`POST /api/requests` with an otherwise valid customer session and a description shorter than 20 characters — HTTP 400, assuming other fields and upload are valid:
+
+```json
+{"success":false,"error":{"code":"VALIDATION_ERROR","message":"Please check the submitted data.","fields":{"description":"Describe the problem in at least 20 characters."}}}
+```
+
+Protected photo and report-evidence endpoints return file content rather than a JSON success envelope. Logout and resend return a success message without a `data` object.
+
 ### Notification event reference
 
 - `NEW_OFFER`
@@ -997,6 +1186,21 @@ Repair request creation uses multipart form data, including category, title, opt
 - `OUTCOME_RECORDED`
 - `REPORT_RESOLVED`
 - `ACCOUNT_STATUS_CHANGED`
+
+### Measurable non-functional controls
+
+| Area | Implemented criterion | Verification scope |
+| --- | --- | --- |
+| Session inactivity | 30 minutes | Configuration; elapsed-time browser test not recorded |
+| Maximum session duration | 24 hours | Configuration |
+| Activation expiry | 24 hours | Configuration; successful activation observed |
+| Password hashing | bcrypt cost 12 | Source configuration |
+| Repair uploads | 1–4 images, maximum 5 MiB each | Valid upload observed; all boundary cases not verified |
+| Report evidence | At most one file, maximum 5 MiB | Source configuration |
+| Notifications | Poll every 15 seconds | Notification delivery observed; latency not benchmarked |
+| Authorization | Server-side role checks | 9 automated middleware tests passed |
+| Database integrity | Unique accepted offer and one review per request | Model tests passed |
+| Performance and accessibility | No measured load or WCAG conformance result | Not established |
 
 ### Security configuration reference
 
@@ -1087,11 +1291,11 @@ Includes a parameterized role test for customer, freelancer and admin.
 
 ## 20. Final acceptance checklist
 
-Use a dedicated development database and new test accounts or approved seed accounts. Record the commit hash, date, tester, expected result and actual result. The boxes below are intentionally unchecked until the final merged snapshot is verified.
+Use a dedicated development database and new test accounts or approved seed accounts. Record the commit hash, date, tester, expected result and actual result. Checked items represent recorded project-level verification; unchecked items are not established by the available evidence. Browser checks were performed before the dependency upgrades, and automated regression checks were repeated afterward.
 
 ### Accounts
 
-- [ ] Register and activate a customer
+- [x] Register and activate a customer
 - [ ] Register and activate a freelancer
 - [ ] Reject invalid credentials
 - [ ] Verify logout and protected-route behavior
@@ -1099,23 +1303,24 @@ Use a dedicated development database and new test accounts or approved seed acco
 
 ### Customer and freelancer
 
-- [ ] Create a new request with valid photos
+- [x] Create a new request with valid photos
 - [ ] Reject invalid or oversized uploads
-- [ ] Verify matching categories
+- [x] Verify matching categories
 - [ ] Submit and withdraw an offer
-- [ ] Accept an eligible pending offer
+- [x] Accept an eligible pending offer
 - [ ] Reject a withdrawn offer via direct API
-- [ ] Advance repair stages in sequence
-- [ ] Complete a repair and submit one review
+- [x] Advance repair stages in sequence
+- [x] Complete a repair and submit one review
 - [ ] Record an unrepairable outcome
 
 ### Administration and notifications
 
 - [ ] Filter dashboard data
 - [ ] Suspend and reactivate an account
-- [ ] Create and update a category
+- [x] Create and deactivate a category
+- [ ] Verify category rename and deletion
 - [ ] Submit a report with evidence
-- [ ] Review and resolve a report
+- [x] Review and resolve a report
 - [ ] Verify audit record
 - [ ] Verify notification read state persists
 - [ ] Reject cross-account notification modification
@@ -1123,10 +1328,11 @@ Use a dedicated development database and new test accounts or approved seed acco
 ### Release
 
 - [ ] Compare merged source against approved integration archive
-- [ ] Review dependency audit findings
-- [ ] Run client and SSR build
-- [ ] Run all 51 automated tests
-- [ ] Confirm no secrets or private uploads are tracked
+- [x] Review dependency audit findings
+- [x] Run client and SSR build
+- [x] Run all 51 automated tests
+- [x] Check tracked paths for private environment files, uploads and generated dependencies
+- [ ] Independently scan the complete Git history for secrets
 - [ ] Review README and AI usage disclosure
 - [ ] Approve final release pull request
 
@@ -1298,5 +1504,5 @@ src/test/sallihha.test.js
 
 ---
 
-**Sallihha · SWE 363 · Team 17**  
+**Sallihha · SWE 363 · Team 17**
 Repair with transparency. Choose responsible outcomes.
