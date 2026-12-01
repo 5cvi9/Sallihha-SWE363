@@ -1,5 +1,6 @@
+import { ReportButton } from "@/components/ReportDialog";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useState, useRef } from "react";
 import { toast } from "sonner";
 import { CheckCircle2, Leaf, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -30,20 +31,12 @@ import {
 } from "@/components/shared";
 import { BackLink } from "@/components/layout/AppShell";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
-import { ReportButton } from "@/components/ReportDialog";
+
 import { StageStepper, HistoryTimeline } from "@/components/ProgressTracker";
-import { useStore } from "@/context/AppStore";
+import { useRequestDetails } from "@/hooks/useRequestDetails";
+import { getApiAssetUrl } from "@/lib/api";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import {
-  acceptOffer,
-  rejectOffer,
-  submitReview,
-  reviewEligibility,
-  categoryName,
-  chooseOutcome,
-  CUSTOMER_OUTCOMES,
-  freelancerRating,
-} from "@/lib/sallihha";
+import { CUSTOMER_OUTCOMES } from "@/lib/sallihha";
 import { pageHead } from "@/lib/head";
 import { cn } from "@/lib/utils";
 
@@ -55,31 +48,18 @@ export const Route = createFileRoute("/customer/requests/$id")({
 
 function RequestDetail() {
   const { id } = Route.useParams();
-  const { state, currentUser, run } = useStore();
-  const req = state.requests.find((r) => r.id === id && r.customerId === currentUser.id);
+  const details = useRequestDetails(id);
+  const { request: req, category: cat, acceptedOffer, busy, getFreelancer, getFreelancerRating } = details;
   const [sort, setSort] = useState("price-asc");
   const [show, setShow] = useState("active");
   const [confirm, setConfirm] = useState(null);
-
-  const offers = useMemo(() => {
-    if (!req) return [];
-    const list = state.offers.filter(
-      (o) =>
-        o.requestId === req.id &&
-        o.status !== "Withdrawn" &&
-        (show === "all" || o.status === "Pending" || o.status === "Accepted"),
-    );
-    const rating = (o) => freelancerRating(state, o.freelancerId).average;
-    return [...list].sort((a, b) =>
-      sort === "price-asc"
-        ? a.price - b.price
-        : sort === "price-desc"
-          ? b.price - a.price
-          : sort === "rating"
-            ? rating(b) - rating(a)
-            : b.createdAt.localeCompare(a.createdAt),
-    );
-  }, [state, req, sort, show]);
+  const lock = useRef(false);
+  const ratingFor = (id) => getFreelancerRating(id) ?? { average: 0, count: 0 };
+  const offers = details.offers.filter(o => o.status !== "Withdrawn" &&
+    (show === "all" || o.status === "Pending" || o.status === "Accepted"))
+    .sort((a, b) => sort === "price-asc" ? a.price - b.price : sort === "price-desc" ? b.price - a.price : sort === "rating" ? ratingFor(b.freelancerId).average - ratingFor(a.freelancerId).average : b.createdAt.localeCompare(a.createdAt));
+  if (details.loading) return <Panel><p role="status">Loading request details...</p></Panel>;
+  if (details.error) return <EmptyState title="Unable to load request" description={details.error.message} action={<Button onClick={details.retry}>Try again</Button>} />;
 
   // Ownership check — customers can only open their own requests (FR-C2 validation).
   if (!req)
@@ -95,32 +75,20 @@ function RequestDetail() {
       />
     );
 
-  const cat = categoryName(state, req.categoryId);
-  const freelancer = state.users.find((u) => u.id === req.assignedFreelancerId);
-  const acceptedOffer = state.offers.find((o) => o.id === req.acceptedOfferId);
-
-  const doConfirm = () => {
-    if (!confirm) return;
-    const res = run((s) =>
-      (confirm.type === "accept" ? acceptOffer : rejectOffer)(s, currentUser.id, confirm.offer.id),
-    );
-    if (!res.ok) toast.error(res.error);
-    else if (confirm.type === "accept")
-      toast.success("Offer accepted", {
-        description:
-          "The request is now In Progress. The repair provider has been notified (simulated).",
-      });
-    else
-      toast.success("Offer rejected", {
-        description: "Your request is still open for other offers.",
-      });
+  const freelancer = details.assignedFreelancer ?? req.freelancerContact;
+  const doConfirm = async () => {
+    if (!confirm || busy || lock.current || req.removed) return;
+    lock.current = true;
+    const { type, offer } = confirm;
     setConfirm(null);
+    try {
+      await (type === "accept" ? details.acceptOffer(offer.id) : details.rejectOffer(offer.id));
+      toast.success(type === "accept" ? "Offer accepted" : "Offer rejected");
+    } catch (error) { toast.error(error.message); }
+    finally { lock.current = false; }
   };
-
-  const confirmName = confirm
-    ? state.users.find((u) => u.id === confirm.offer.freelancerId)?.name
-    : "";
-  const confirmRating = confirm ? freelancerRating(state, confirm.offer.freelancerId) : null;
+  const confirmName = confirm ? getFreelancer(confirm.offer.freelancerId)?.name ?? "Repair provider" : "";
+  const confirmRating = confirm ? getFreelancerRating(confirm.offer.freelancerId) : null;
 
   return (
     <>
@@ -159,7 +127,7 @@ function RequestDetail() {
             </Panel>
           )}
 
-          {req.status === "Awaiting Customer Decision" && <DecisionSection request={req} />}
+          {!req.removed && req.status === "Awaiting Customer Decision" && <DecisionSection details={details} />}
 
           {req.status === "Awaiting Offers" ? (
             <Panel
@@ -192,13 +160,14 @@ function RequestDetail() {
               {offers.length === 0 ? (
                 <EmptyState
                   title="No offers yet"
-                  description="Repair providers offering this category will send offers soon. This list updates automatically."
+                  description="Repair providers offering this category will send offers soon. Refresh the page to check for new offers."
                 />
               ) : (
                 <ul className="grid gap-3 md:grid-cols-2">
                   {offers.map((o) => {
-                    const f = state.users.find((u) => u.id === o.freelancerId);
-                    const r = freelancerRating(state, f.id);
+                    const profile = getFreelancer(o.freelancerId);
+                    const f = profile ?? { id: o.freelancerId, name: "Repair provider" };
+                    const r = getFreelancerRating(f.id);
                     return (
                       <li
                         key={o.id}
@@ -221,7 +190,7 @@ function RequestDetail() {
                               {f.name}
                             </Link>
                             <div>
-                              <RatingLine {...r} />
+                              {r ? <RatingLine {...r} /> : <span className="text-xs text-muted-foreground">Rating unavailable</span>}
                             </div>
                           </div>
                           <div className="text-right">
@@ -242,22 +211,20 @@ function RequestDetail() {
                                 View profile
                               </Link>
                             </Button>
-                            <ReportButton
-                              targetType="offer"
-                              targetId={o.id}
-                              targetLabel={`Offer ${o.id} on ${req.id}`}
-                            />
-                            {o.status === "Pending" && (
+                            <ReportButton targetType="offer" targetId={o.id} targetLabel={`Offer from ${f.name}`} />
+                            {o.status === "Pending" && !req.removed && profile && (
                               <>
                                 <Button
                                   size="sm"
                                   variant="outline"
+                                  disabled={busy}
                                   onClick={() => setConfirm({ type: "reject", offer: o })}
                                 >
                                   Reject
                                 </Button>
                                 <Button
                                   size="sm"
+                                  disabled={busy}
                                   onClick={() => setConfirm({ type: "accept", offer: o })}
                                 >
                                   Accept offer
@@ -278,12 +245,12 @@ function RequestDetail() {
             </Panel>
           )}
 
-          {req.status === "Closed" && <ReviewSection requestId={req.id} />}
+          {req.status === "Closed" && <ReviewSection details={details} />}
         </div>
 
         <div className="space-y-6">
           <Panel title="Request details">
-            <PhotoStrip photos={req.photos} category={cat} />
+            <PhotoStrip photos={req.photos.map(getApiAssetUrl).filter(Boolean)} category={cat} />
             <dl className="mt-4 space-y-2 text-sm">
               <div className="flex justify-between gap-2">
                 <dt className="text-muted-foreground">Category</dt>
@@ -320,7 +287,7 @@ function RequestDetail() {
                     {freelancer.name}
                   </Link>
                   <div>
-                    <RatingLine {...freelancerRating(state, freelancer.id)} />
+                    {getFreelancerRating(freelancer.id) && <RatingLine {...getFreelancerRating(freelancer.id)} />}
                   </div>
                 </div>
               </div>
@@ -329,13 +296,9 @@ function RequestDetail() {
                   Agreed price: <strong>{sar(acceptedOffer.price)}</strong>
                 </p>
               )}
-              <p className="mt-1 text-sm text-muted-foreground">Contact: {freelancer.phone}</p>
+              <p className="mt-1 text-sm text-muted-foreground">Contact: {req.freelancerContact?.phone ?? "Unavailable"}</p>
               <div className="mt-3">
-                <ReportButton
-                  targetType="user"
-                  targetId={freelancer.id}
-                  targetLabel={`${freelancer.name} (freelancer profile)`}
-                />
+                <ReportButton targetType="user" targetId={freelancer.id} targetLabel={freelancer.name} />
               </div>
             </Panel>
           )}
@@ -386,8 +349,9 @@ const DECISION_HINTS = {
   Recycled: "The device is recycled.",
 };
 
-function DecisionSection({ request }) {
-  const { currentUser, run } = useStore();
+function DecisionSection({ details }) {
+  const { busy, chooseOutcome } = details;
+  const lock = useRef(false);
   const [choice, setChoice] = useState("");
   const [err, setErr] = useState("");
   const [confirming, setConfirming] = useState(false);
@@ -400,16 +364,13 @@ function DecisionSection({ request }) {
     setErr("");
     setConfirming(true);
   };
-  const confirm = () => {
-    const res = run((s) => chooseOutcome(s, currentUser.id, request.id, choice));
+  const confirm = async () => {
+    if (busy || lock.current || !choice) return;
+    lock.current = true;
     setConfirming(false);
-    if (!res.ok) {
-      toast.error(res.error);
-      return;
-    }
-    toast.success("Decision recorded", {
-      description: "The request is closed and moved to your repair history.",
-    });
+    try { await chooseOutcome(choice); toast.success("Decision recorded"); }
+    catch (error) { setErr(error.message); }
+    finally { lock.current = false; }
   };
 
   return (
@@ -443,7 +404,7 @@ function DecisionSection({ request }) {
         Sallihha records your choice; it does not arrange collection, donation or recycling.
       </p>
       <FieldError id="decision-err" message={err} />
-      <Button className="mt-3" onClick={ask}>
+      <Button className="mt-3" disabled={busy} onClick={ask}>
         Confirm Decision
       </Button>
       <ConfirmDialog
@@ -487,15 +448,16 @@ function OutcomeBanner({ outcome, closedAt }) {
   );
 }
 
-function ReviewSection({ requestId }) {
-  const { state, currentUser, run } = useStore();
-  const existing = state.reviews.find((r) => r.requestId === requestId);
-  const problem = reviewEligibility(state, currentUser.id, requestId);
+function ReviewSection({ details }) {
+  const { request, review: existing, reviewLoading, reviewError, retryReview, submitReview, busy } = details;
+  const problem = request.removed || request.outcome !== "Completed" || !request.assignedFreelancerId ? "Only completed, available repairs can be reviewed." : null;
+  const lock = useRef(false);
   const [rating, setRating] = useState(0);
   const [hover, setHover] = useState(0);
   const [text, setText] = useState("");
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
+  if (reviewLoading) return <Panel><p role="status">Loading review...</p></Panel>;
+  if (reviewError) return <EmptyState title="Unable to load review" description={reviewError.message} action={<Button onClick={retryReview}>Try again</Button>} />;
 
   if (existing)
     return (
@@ -514,16 +476,14 @@ function ReviewSection({ requestId }) {
       </Panel>
     );
 
-  const submit = () => {
-    if (busy) return;
+  const submit = async () => {
+    if (busy || lock.current) return;
     if (!rating) return setError("Choose a rating from 1 to 5.");
-    setBusy(true);
-    const res = run((s) => submitReview(s, currentUser.id, requestId, rating, text));
-    setBusy(false);
-    if (!res.ok) return setError(res.error);
-    toast.success("Thank you for your review", {
-      description: "The provider's rating has been updated.",
-    });
+    lock.current = true;
+    setError("");
+    try { await submitReview({ rating, text: text.trim() }); toast.success("Thank you for your review"); }
+    catch (error) { setError(error.message); }
+    finally { lock.current = false; }
   };
 
   return (
@@ -541,6 +501,7 @@ function ReviewSection({ requestId }) {
             role="radio"
             aria-checked={rating === i}
             aria-label={`${i} star${i > 1 ? "s" : ""}`}
+            disabled={busy}
             onMouseEnter={() => setHover(i)}
             onClick={() => {
               setRating(i);
@@ -567,6 +528,7 @@ function ReviewSection({ requestId }) {
         maxLength={500}
         className="mt-1.5"
         value={text}
+        disabled={busy}
         onChange={(e) => setText(e.target.value)}
         placeholder="How was the service?"
       />

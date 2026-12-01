@@ -10,8 +10,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { PageHeader, StatusBadge, EmptyState, DeviceIcon, fmtDate } from "@/components/shared";
-import { useStore } from "@/context/AppStore";
-import { categoryName } from "@/lib/sallihha";
+import { useQuery, useQueries } from "@tanstack/react-query";
+import { useAuth } from "@/context/AuthContext";
+import { customerApi, categoryApi } from "@/lib/sallihhaApi";
+import { customerKeys } from "@/hooks/useCustomerData";
+import { requestDetailKeys } from "@/hooks/useRequestDetails";
+import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/head";
 
 export const Route = createFileRoute("/customer/history")({
@@ -21,14 +25,52 @@ export const Route = createFileRoute("/customer/history")({
 
 /** FR-C6 — closed requests with search + filters. */
 function History() {
-  const { state, currentUser } = useStore();
+  const { currentUser, hydrated } = useAuth();
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("all");
   const [outcome, setOutcome] = useState("all");
   const [period, setPeriod] = useState("all");
-  const closed = state.requests.filter(
-    (r) => r.customerId === currentUser.id && r.status === "Closed",
+  const userId = currentUser?.id;
+  const enabled = hydrated && !!userId && currentUser?.role === "customer";
+  const requestsQuery = useQuery({
+    queryKey: customerKeys.requests(userId),
+    queryFn: async () => (await customerApi.listRequests()).data.requests,
+    enabled, retry: false,
+  });
+  const categoriesQuery = useQuery({
+    queryKey: customerKeys.categories,
+    queryFn: async () => (await categoryApi.list()).data.categories,
+    enabled, retry: false,
+  });
+  const closed = (requestsQuery.data ?? []).filter(
+    (r) => r.customerId === userId && r.status === "Closed",
   );
+  const providerIds = [...new Set(closed.map(r => r.assignedFreelancerId).filter(Boolean))];
+  const providers = useQueries({ queries: providerIds.map(id => ({
+    queryKey: requestDetailKeys.freelancer(userId, id),
+    queryFn: async () => (await customerApi.getFreelancerProfile(id)).data.profile,
+    enabled, retry: false,
+  })) });
+  const completed = closed.filter(r => r.outcome === "Completed");
+  const reviews = useQueries({ queries: completed.map(r => ({
+    queryKey: requestDetailKeys.review(userId, r.id),
+    queryFn: async () => (await customerApi.getReview(r.id)).data.review,
+    enabled, retry: false,
+  })) });
+  const categoryMap = new Map((categoriesQuery.data ?? []).map(c => [c.id, c.name]));
+  for (const r of closed) {
+    if (!categoryMap.has(r.categoryId)) categoryMap.set(r.categoryId, `Unavailable category (${r.categoryId})`);
+  }
+  const categories = [...categoryMap].map(([id, name]) => ({ id, name }));
+  if (!hydrated || (enabled && (requestsQuery.isPending || categoriesQuery.isPending))) {
+    return <p role="status">Loading repair history...</p>;
+  }
+  if (!enabled) return null;
+  if (requestsQuery.isError || categoriesQuery.isError) return (
+    <EmptyState title="Unable to load repair history" description={(requestsQuery.error || categoriesQuery.error)?.message}
+      action={<Button onClick={() => { requestsQuery.refetch(); categoriesQuery.refetch(); }}>Try again</Button>} />
+  );
+
   const cutoff = period === "all" ? 0 : Date.now() - Number(period) * 86400000;
   const list = closed
     .filter(
@@ -61,7 +103,7 @@ function History() {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All device types</SelectItem>
-            {state.categories.map((c) => (
+            {categories.map((c) => (
               <SelectItem key={c.id} value={c.id}>
                 {c.name}
               </SelectItem>
@@ -113,8 +155,9 @@ function History() {
             </thead>
             <tbody>
               {list.map((r) => {
-                const c = categoryName(state, r.categoryId);
-                const reviewed = state.reviews.some((v) => v.requestId === r.id);
+                const c = categoryMap.get(r.categoryId) ?? "Repair category";
+                const reviewQuery = reviews[completed.findIndex(v => v.id === r.id)];
+                const providerQuery = providers[providerIds.indexOf(r.assignedFreelancerId)];
                 return (
                   <tr key={r.id} className="border-t hover:bg-muted/50">
                     <td className="p-3">
@@ -133,7 +176,7 @@ function History() {
                       </Link>
                     </td>
                     <td className="hidden p-3 md:table-cell">
-                      {state.users.find((u) => u.id === r.assignedFreelancerId)?.name}
+                      {providerQuery?.isPending ? "Loading..." : providerQuery?.data?.name ?? "Unavailable"}
                     </td>
                     <td className="hidden p-3 sm:table-cell">{fmtDate(r.closedAt)}</td>
                     <td className="p-3">
@@ -142,7 +185,11 @@ function History() {
                     <td className="hidden p-3 md:table-cell">
                       {r.outcome !== "Completed" ? (
                         <span className="text-xs text-muted-foreground">Not eligible</span>
-                      ) : reviewed ? (
+                      ) : reviewQuery?.isPending ? (
+                        <span className="text-xs text-muted-foreground">Loading...</span>
+                      ) : reviewQuery?.isError ? (
+                        <button className="text-xs text-primary underline" onClick={() => reviewQuery.refetch()}>Retry review status</button>
+                      ) : reviewQuery?.data ? (
                         <span className="text-xs text-success">Reviewed</span>
                       ) : (
                         <Link
