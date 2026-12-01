@@ -1,5 +1,9 @@
+import {
+  createFileRoute,
+  Link,
+  useNavigate,
+} from "@tanstack/react-router";
 
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { AlertCircle, Eye, EyeOff } from "lucide-react";
 
@@ -7,8 +11,9 @@ import { AuthLayout } from "@/components/layout/AuthLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useStore } from "@/context/AppStore";
-import { login, RuleError } from "@/lib/sallihha";
+
+import { useAuth } from "@/context/AuthContext";
+import { ApiError } from "@/lib/api";
 
 export const Route = createFileRoute("/login")({
   head: () => ({
@@ -41,7 +46,7 @@ export const Route = createFileRoute("/login")({
 });
 
 function LoginPage() {
-  const { state, signIn } = useStore();
+  const { signIn } = useAuth();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState("");
@@ -50,8 +55,7 @@ function LoginPage() {
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
 
-  // Validate credentials and redirect by role
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
 
     if (busy) return;
@@ -60,22 +64,31 @@ function LoginPage() {
     setError(null);
 
     try {
-      const user = login(state, email, password);
+      const user = await signIn(
+        email.trim().toLowerCase(),
+        password
+      );
 
-      signIn(user.id);
+      const destinations = {
+        customer: "/customer",
+        freelancer: "/freelancer",
+        admin: "/admin",
+      };
 
-      navigate({
-        to: `/${user.role}`,
+      await navigate({
+        to: destinations[user.role] || "/",
+        replace: true,
       });
     } catch (err) {
       setError({
         msg:
-          err instanceof RuleError
-            ? err.message
-            : "Something went wrong.",
-        kind: err.field,
+          err instanceof ApiError
+            ? Object.values(err.fields || {})[0] ||
+              err.message
+            : "Something went wrong. Please try again.",
+        kind: err.code,
       });
-
+    } finally {
       setBusy(false);
     }
   };
@@ -108,7 +121,7 @@ function LoginPage() {
             <div>
               {error.msg}
 
-              {error.kind === "inactive" && (
+              {error.kind === "ACCOUNT_NOT_ACTIVATED" && (
                 <Link
                   to="/activate"
                   search={{
@@ -136,6 +149,7 @@ function LoginPage() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
+            disabled={busy}
           />
         </div>
 
@@ -153,6 +167,7 @@ function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter your password"
+              disabled={busy}
             />
 
             <button
