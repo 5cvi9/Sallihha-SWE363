@@ -39,9 +39,7 @@
 
 - [Automated test inventory](#19-automated-test-inventory)
 
-- [Final acceptance checklist](#20-final-acceptance-checklist)
-
-- [Source file map](#21-source-file-map)
+- [Source file map](#20-source-file-map)
 
 ## 1. Overview and objectives
 
@@ -380,9 +378,9 @@ CLIENT_ORIGIN=http://localhost:3000
 APP_BASE_URL=http://localhost:3000
 EMAIL_MODE=mailpit
 SMTP_FROM=Sallihha <no-reply@example.com>
-SEED_ADMIN_PASSWORD=
-SEED_CUSTOMER_PASSWORD=
-SEED_FREELANCER_PASSWORD=
+SEED_ADMIN_PASSWORD=DemoAdmin2026!
+SEED_CUSTOMER_PASSWORD=DemoCustomer2026!
+SEED_FREELANCER_PASSWORD=DemoFreelancer2026!
 ```
 
 Fill the three seed passwords with distinct valid local passwords before running the seed script.
@@ -451,13 +449,48 @@ Expected healthy response:
 
 ### Demonstration accounts
 
-| Role | Email | Password source |
-| --- | --- | --- |
-| Administrator | admin@sallihha.sa | SEED_ADMIN_PASSWORD |
-| Customer | customer@sallihha.sa | SEED_CUSTOMER_PASSWORD |
-| Freelancer | freelancer@sallihha.sa | SEED_FREELANCER_PASSWORD |
+To facilitate project evaluation and address the Phase 4 feedback, Sallihha provides three demonstration accounts covering all supported user roles.
 
-These accounts are created by the development seed script. Existing accounts may retain previously configured passwords or account status; changing an environment variable alone is not a password reset.
+#### Demo login credentials
+
+| Role | Email | Demo Password |
+| --- | --- | --- |
+| Administrator | `admin@sallihha.sa` | `DemoAdmin2026!` |
+| Customer | `customer@sallihha.sa` | `DemoCustomer2026!` |
+| Freelancer | `freelancer@sallihha.sa` | `DemoFreelancer2026!` |
+
+#### Demo account configuration
+
+Before running the database seed script, configure the following environment variables in `server/.env`:
+
+```dotenv
+SEED_ADMIN_PASSWORD=DemoAdmin2026!
+SEED_CUSTOMER_PASSWORD=DemoCustomer2026!
+SEED_FREELANCER_PASSWORD=DemoFreelancer2026!
+```
+
+Initialize and seed a fresh local development database:
+
+```bash
+npm --prefix server run db:init
+npm --prefix server run seed
+```
+
+The seed script creates the demonstration accounts and initial repair categories. Account passwords are securely hashed using bcrypt before being stored in MongoDB.
+
+Once the frontend and backend servers are running, open the [Login page](http://localhost:3000/login) and sign in using the corresponding credentials.
+
+#### Demo account capabilities
+
+| Role | Available functionality |
+| --- | --- |
+| Customer | Create repair requests, upload device photos, compare and accept offers, track repair progress, submit reviews, report users, and view repair history. |
+| Freelancer | Browse matching repair requests, submit and withdraw offers, manage assigned repairs, update repair stages, record repair outcomes, and manage profile and service categories. |
+| Administrator | Monitor platform activity, manage user accounts and repair categories, inspect freelancer profiles, review reports, and perform moderation actions. |
+
+> **Development-only credentials:** These demonstration passwords are provided exclusively for local development, academic evaluation, and testing. They must not be used in production environments.
+
+> **Existing database:** Previously seeded accounts may retain their existing passwords and account status. Changing environment variables alone does not reset existing account passwords. For reproducible evaluation, use a fresh local development database.
 
 ### Suggested demonstration scenario
 
