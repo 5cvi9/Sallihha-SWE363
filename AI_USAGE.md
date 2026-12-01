@@ -272,6 +272,40 @@ artifacts/
 **Milestone:** Phase 5 — Back-End Implementation
 **Evidence reference:** Phase 5 individual AI declarations and AI Evidence ZIP (Blackboard deliverables).
 
+### AI usage log
+
+All entries refer to the shared Phase 5 conversation C01. Artifact IDs identify the corresponding evidence groups.
+
+| ID | Member | Tool (model) | Purpose | Files affected |
+|---|---|---|---|---|
+| C01 | Lama | ChatGPT (GPT-6.2) | **A01** — Foundation | `server/package.json`; `server/package-lock.json`; `server/config/db.js`; `server/index.js`; `.gitignore`; `package.json`; `vite.config.js`; `server/.env.example` |
+| C01 | Lama | ChatGPT (GPT-6.2) | **A02** — Auth Models | `server/models/User.js`; `server/models/Session.js`; `server/models/ActivationToken.js`; `server/config/auth.js`; `server/config/cookie.js`; `server/utils/password.js`; `server/utils/token.js` |
+| C01 | Lama | ChatGPT (GPT-6.2) | **A03** — Auth Api | `server/services/authService.js`; `server/services/emailService.js`; `server/controllers/authController.js`; `server/routes/authRoutes.js`; `server/validators/authValidator.js` |
+| C01 | Lama | ChatGPT (GPT-6.2) | **A04** — Auth Client | `src/context/AuthContext.jsx`; `src/lib/api.js`; `src/lib/authApi.js`; `src/routes/login.jsx`; `src/routes/activate.jsx` |
+| C01 | Lama | ChatGPT (GPT-6.2) | **A05** — Registration | `src/routes/signup.jsx`; `src/routes/index.jsx`; `src/routes/demo.jsx` |
+| C01 | Lama | ChatGPT (GPT-6.2) | **A06** — Database Setup | `server/scripts/init-db.js`; `server/scripts/seed.js`; `server/tests/authorization.test.js`; `server/tests/models.test.js` |
+| C01 | Lama | ChatGPT (GPT-6.2) | **A07** — Documentation | `README.md`; `docs/README-Phase4.md` |
+| C01 | Lama | ChatGPT (GPT-6.2) | **A08** — Integration | `server/app.js`; `src/lib/sallihhaApi.js`; `src/routes/__root.jsx`; `src/components/layout/AppShell.jsx`; `src/context/AppStore.jsx` (removed) |
+| C01 | Lama | ChatGPT (GPT-6.2) | **A25** — Dependency Security | `package.json`; `package-lock.json` |
+| C01 | Norah | ChatGPT (GPT-6.2) | **A09** — Request Models | `server/models/RepairRequest.js`; `server/models/Category.js`; `server/controllers/categoryController.js`; `server/routes/categoryRoutes.js`; `server/services/categoryService.js` |
+| C01 | Norah | ChatGPT (GPT-6.2) | **A10** — Request Api | `server/services/requestService.js`; `server/validators/requestValidator.js`; `server/controllers/requestController.js`; `server/routes/requestRoutes.js` |
+| C01 | Norah | ChatGPT (GPT-6.2) | **A11** — Photo Upload | `server/config/upload.js`; `server/middleware/uploadPhotos.js`; `server/utils/photoStorage.js`; `src/lib/head.js` |
+| C01 | Norah | ChatGPT (GPT-6.2) | **A12** — Customer Ui | `src/hooks/useCustomerData.js`; `src/routes/customer.index.jsx`; `src/routes/customer.history.jsx`; `src/routes/customer.requests.index.jsx`; `src/routes/customer.requests.new.jsx` |
+| C01 | Norah | ChatGPT (GPT-6.2) | **A13** — Request Details | `src/hooks/useRequestDetails.js`; `src/routes/customer.requests.$id.jsx`; `src/routes/customer.freelancers.$id.jsx`; `server/models/Review.js`; `server/controllers/reviewController.js`; `server/routes/reviewRoutes.js`; `server/services/reviewService.js`; `server/validators/reviewValidator.js` |
+| C01 | Norah | ChatGPT (GPT-6.2) | **A14** — Freelancer Api | `server/services/freelancerService.js`; `server/validators/profileValidator.js`; `server/controllers/freelancerController.js`; `server/routes/freelancerRoutes.js` |
+| C01 | Norah | ChatGPT (GPT-6.2) | **A15** — Freelancer Ui | `src/hooks/useFreelancerData.js`; `src/routes/freelancer.index.jsx`; `src/routes/freelancer.profile.jsx`; `src/routes/freelancer.requests.index.jsx`; `src/routes/freelancer.requests.$id.jsx` |
+| C01 | Norah | ChatGPT (GPT-6.2) | **A16** — Offers | `server/models/Offer.js`; `server/services/offerService.js`; `server/validators/offerValidator.js`; `server/controllers/offerController.js`; `server/routes/offerRoutes.js`; `src/routes/freelancer.offers.jsx` |
+| C01 | Joud | ChatGPT (GPT-6.2) | **A17** — Repair Review | `server/services/repairService.js`; `server/validators/repairValidator.js`; `server/controllers/repairController.js` |
+| C01 | Joud | ChatGPT (GPT-6.2) | **A18** — Repair Ui | `src/routes/freelancer.repairs.index.jsx`; `src/routes/freelancer.repairs.$id.jsx` |
+| C01 | Joud | ChatGPT (GPT-6.2) | **A19** — Admin Api | `server/controllers/adminController.js`; `server/routes/adminRoutes.js`; `server/services/adminService.js`; `server/validators/adminValidator.js`; `server/models/AuditLog.js`; `server/services/auditService.js` |
+| C01 | Joud | ChatGPT (GPT-6.2) | **A20** — Admin Ui | `src/hooks/useAdminData.js`; `src/routes/admin.index.jsx`; `src/routes/admin.users.jsx`; `src/hooks/useAdminCategories.js`; `src/hooks/useAdminFreelancers.js`; `src/routes/admin.categories.jsx`; `src/routes/admin.freelancers.jsx` |
+| C01 | Joud | ChatGPT (GPT-6.2) | **A21** — Reports Api | `server/models/Report.js`; `server/controllers/reportController.js`; `server/routes/reportRoutes.js`; `server/services/reportService.js`; `server/validators/reportValidator.js`; `server/config/evidence.js`; `server/middleware/uploadEvidence.js`; `server/utils/evidenceStorage.js` |
+| C01 | Joud | ChatGPT (GPT-6.2) | **A22** — Reports Ui | `src/components/ReportDialog.jsx`; `src/hooks/useAdminReports.js`; `src/routes/admin.reports.jsx` |
+| C01 | Joud | ChatGPT (GPT-6.2) | **A23** — Notifications | `server/models/Notification.js`; `server/controllers/notificationController.js`; `server/routes/notificationRoutes.js`; `server/services/notificationService.js`; `src/hooks/useNotifications.js`; `src/components/NotificationBell.jsx` |
+| C01 | Joud | ChatGPT (GPT-6.2) | **A24** — Security | `server/middleware/authenticate.js`; `server/middleware/authorize.js`; `server/middleware/csrfProtection.js`; `server/middleware/rateLimiter.js`; `server/middleware/errorHandler.js`; `server/middleware/notFound.js`; `server/utils/AppError.js` |
+
+No AI used: None; all three members participated in the shared AI-assisted workflow.
+
 ### 1. Scope and disclosure approach
 
 Phase 5 involved AI-assisted planning, implementation, debugging, integration, testing, dependency remediation and documentation. ChatGPT (GPT-6.2) supplied technical explanations, code drafts, commands and proposed revisions. The team applied changes in its own development environment and returned terminal output and browser observations for review. The project transitioned from browser-local prototype state to an Express API backed by MongoDB, while retaining the existing React/TanStack interface.
