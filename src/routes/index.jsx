@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { ClipboardList, Scale, Activity, Recycle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Wordmark } from "@/components/shared";
-import { useStore } from "@/context/AppStore";
+import { useAuth } from "@/context/AuthContext";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 
 export const Route = createFileRoute("/")({
@@ -52,11 +52,11 @@ const STEPS = [
 ];
 
 function Landing() {
-  const { currentUser } = useStore();
+  const { currentUser, hydrated } = useAuth();
   const navigate = useNavigate();
   useEffect(() => {
-    if (currentUser) navigate({ to: `/${currentUser.role}` });
-  }, [currentUser, navigate]);
+    if (hydrated && currentUser) navigate({ to: `/${currentUser.role}`, replace: true });
+  }, [hydrated, currentUser, navigate]);
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
