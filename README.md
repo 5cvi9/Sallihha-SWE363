@@ -373,7 +373,7 @@ Edit `server/.env` locally. The following values are examples, not shared creden
 PORT=5001
 NODE_ENV=development
 MONGODB_URI=mongodb://127.0.0.1:27017
-MONGODB_DB_NAME=sallihha_dev
+MONGODB_DB_NAME=sallihha
 CLIENT_ORIGIN=http://localhost:3000
 APP_BASE_URL=http://localhost:3000
 EMAIL_MODE=mailpit
