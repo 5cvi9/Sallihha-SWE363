@@ -1289,54 +1289,7 @@ Includes a parameterized role test for customer, freelancer and admin.
 17. rejects unknown moderation actions
 18. prevents non-admin users from moderating reports
 
-## 20. Final acceptance checklist
-
-Use a dedicated development database and new test accounts or approved seed accounts. Record the commit hash, date, tester, expected result and actual result. Checked items represent recorded project-level verification; unchecked items are not established by the available evidence. Browser checks were performed before the dependency upgrades, and automated regression checks were repeated afterward.
-
-### Accounts
-
-- [x] Register and activate a customer
-- [ ] Register and activate a freelancer
-- [ ] Reject invalid credentials
-- [ ] Verify logout and protected-route behavior
-- [ ] Verify suspended account cannot continue using an existing session
-
-### Customer and freelancer
-
-- [x] Create a new request with valid photos
-- [ ] Reject invalid or oversized uploads
-- [x] Verify matching categories
-- [ ] Submit and withdraw an offer
-- [x] Accept an eligible pending offer
-- [ ] Reject a withdrawn offer via direct API
-- [x] Advance repair stages in sequence
-- [x] Complete a repair and submit one review
-- [ ] Record an unrepairable outcome
-
-### Administration and notifications
-
-- [ ] Filter dashboard data
-- [ ] Suspend and reactivate an account
-- [x] Create and deactivate a category
-- [ ] Verify category rename and deletion
-- [ ] Submit a report with evidence
-- [x] Review and resolve a report
-- [ ] Verify audit record
-- [ ] Verify notification read state persists
-- [ ] Reject cross-account notification modification
-
-### Release
-
-- [ ] Compare merged source against approved integration archive
-- [x] Review dependency audit findings
-- [x] Run client and SSR build
-- [x] Run all 51 automated tests
-- [x] Check tracked paths for private environment files, uploads and generated dependencies
-- [ ] Independently scan the complete Git history for secrets
-- [ ] Review README and AI usage disclosure
-- [ ] Approve final release pull request
-
-## 21. Source file map
+## 20. Source file map
 
 <details>
 <summary>Expand source inventory</summary>
