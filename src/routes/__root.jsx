@@ -1,6 +1,8 @@
 import "../styles.css";
-import { AppStoreProvider } from "@/context/AppStore";
+
+import { AuthProvider } from "@/context/AuthContext";
 import { QueryClientProvider } from "@tanstack/react-query";
+
 import {
     Outlet,
     Link,
@@ -22,10 +24,16 @@ export const Route = createRootRouteWithContext()({
     head: () => ({
         meta: [
             { charSet: "utf-8" },
-            { name: "viewport", content: "width=device-width, initial-scale=1" },
-            { title: "Sallihha - Electronic Device Repair Marketplace" },
+            {
+                name: "viewport",
+                content: "width=device-width, initial-scale=1",
+            },
+            {
+                title: "Sallihha - Electronic Device Repair Marketplace",
+            },
         ],
     }),
+
     shellComponent: RootShell,
     component: RootComponent,
     notFoundComponent: NotFoundComponent,
@@ -37,6 +45,7 @@ function RootShell({ children }) {
             <head>
                 <HeadContent />
             </head>
+
             <body>
                 {children}
                 <Scripts />
@@ -50,9 +59,9 @@ function RootComponent() {
 
     return (
         <QueryClientProvider client={queryClient}>
-            <AppStoreProvider>
+            <AuthProvider>
                 <Outlet />
-            </AppStoreProvider>
+            </AuthProvider>
         </QueryClientProvider>
     );
 }
