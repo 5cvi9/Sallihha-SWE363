@@ -7,7 +7,7 @@ import AppError from "../utils/AppError.js";
 import {
   savePhotos,
   deletePhotos,
-  resolvePhotoPath,
+  getStoredPhoto,
 } from "../utils/photoStorage.js";
 
 export function sanitizeRequest(request) {
@@ -244,5 +244,15 @@ export async function getRequestPhoto(
     );
   }
 
-  return resolvePhotoPath(filename);
+  const photo = await getStoredPhoto(filename);
+
+  if (!photo) {
+    throw new AppError(
+      "Photo not found.",
+      404,
+      "PHOTO_NOT_FOUND"
+    );
+  }
+
+  return photo;
 }

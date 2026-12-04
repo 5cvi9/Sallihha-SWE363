@@ -1,3 +1,4 @@
+
 import {
     createRepairRequest,
     getCustomerRequests,
@@ -5,7 +6,7 @@ import {
     getRequestPhoto,
 } from "../services/requestService.js";
 
-import AppError from "../utils/AppError.js";
+import { pipeline } from "node:stream/promises";
 
 export async function createRequest(req, res, next) {
     try {
@@ -64,7 +65,7 @@ export async function getRequest(req, res, next) {
 
 export async function getPhoto(req, res, next) {
     try {
-        const photoPath = await getRequestPhoto(
+        const photo = await getRequestPhoto(
             req.user,
             req.params.id,
             req.params.filename
@@ -72,26 +73,10 @@ export async function getPhoto(req, res, next) {
 
         res.set("Cache-Control", "private, no-store");
         res.set("X-Content-Type-Options", "nosniff");
+        res.set("Content-Type", photo.contentType);
+        res.set("Content-Length", String(photo.length));
 
-        return res.sendFile(photoPath, (error) => {
-            if (!error) return;
-
-            if (res.headersSent) {
-                return next(error);
-            }
-
-            if (error.code === "ENOENT" || error.status === 404) {
-                return next(
-                    new AppError(
-                        "Photo not found.",
-                        404,
-                        "PHOTO_NOT_FOUND"
-                    )
-                );
-            }
-
-            next(error);
-        });
+        await pipeline(photo.stream, res);
     } catch (error) {
         next(error);
     }
