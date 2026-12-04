@@ -28,6 +28,16 @@ const app = express();
 
 app.disable("x-powered-by");
 
+if (process.env.TRUST_PROXY_HOPS) {
+    const hops = Number(process.env.TRUST_PROXY_HOPS);
+
+    if (!Number.isInteger(hops) || hops < 1) {
+        throw new Error("Invalid trust proxy configuration.");
+    }
+
+    app.set("trust proxy", hops);
+}
+
 // Allow requests from the configured frontend.
 app.use(
     cors({
