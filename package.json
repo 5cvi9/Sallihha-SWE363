@@ -13,7 +13,8 @@
     "test": "vitest run src/test",
     "test:watch": "vitest src/test",
     "test:backend": "npm --prefix server test",
-    "test:all": "npm test && npm run test:backend"
+    "test:all": "npm test && npm run test:backend",
+    "start": "node scripts/start-production.mjs"
   },
   "overrides": {
     "rolldown": "1.2.1"

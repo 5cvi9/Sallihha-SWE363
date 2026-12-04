@@ -1,73 +1,63 @@
 import {
-    createReport,
-    getUserReports,
-    getReportEvidence,
-  } from "../services/reportService.js";
+  createReport,
+  getUserReports,
+  getReportEvidence,
+} from "../services/reportService.js";
 
-  import AppError from "../utils/AppError.js";
+import { pipeline } from "node:stream/promises";
 
-  export async function submitReport(req, res, next) {
-    try {
-      const report = await createReport(
-        req.user,
-        req.validatedBody,
-        req.file
-      );
+export async function submitReport(req, res, next) {
+  try {
+    const report = await createReport(
+      req.user,
+      req.validatedBody,
+      req.file
+    );
 
-      return res.status(201).json({
-        success: true,
-        message: "Report submitted successfully.",
-        data: { report },
-      });
-    } catch (error) {
-      next(error);
-    }
+    return res.status(201).json({
+      success: true,
+      message: "Report submitted successfully.",
+      data: { report },
+    });
+  } catch (error) {
+    next(error);
   }
+}
 
-  export async function listReports(req, res, next) {
-    try {
-      const reports = await getUserReports(req.user._id);
+export async function listReports(req, res, next) {
+  try {
+    const reports = await getUserReports(req.user._id);
 
-      return res.status(200).json({
-        success: true,
-        data: { reports },
-      });
-    } catch (error) {
-      next(error);
-    }
+    return res.status(200).json({
+      success: true,
+      data: { reports },
+    });
+  } catch (error) {
+    next(error);
   }
+}
 
-  export async function getEvidence(req, res, next) {
-    try {
-      const evidencePath = await getReportEvidence(
-        req.user,
-        req.params.id,
-        req.params.filename
-      );
 
-      res.set("Cache-Control", "private, no-store");
-      res.set("X-Content-Type-Options", "nosniff");
+export async function getEvidence(req, res, next) {
+  try {
+    const evidence = await getReportEvidence(
+      req.user,
+      req.params.id,
+      req.params.filename
+    );
 
-      return res.download(evidencePath, (error) => {
-        if (!error) return;
+    res.set("Cache-Control", "private, no-store");
+    res.set("X-Content-Type-Options", "nosniff");
+    res.set("Content-Type", evidence.contentType);
+    res.set("Content-Length", String(evidence.length));
 
-        if (res.headersSent) {
-          return next(error);
-        }
+    res.set(
+      "Content-Disposition",
+      `attachment; filename="${evidence.filename}"`
+    );
 
-        if (error.code === "ENOENT" || error.status === 404) {
-          return next(
-            new AppError(
-              "Evidence not found.",
-              404,
-              "EVIDENCE_NOT_FOUND"
-            )
-          );
-        }
-
-        next(error);
-      });
-    } catch (error) {
-      next(error);
-    }
+    await pipeline(evidence.stream, res);
+  } catch (error) {
+    next(error);
   }
+}

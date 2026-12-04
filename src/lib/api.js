@@ -1,6 +1,8 @@
 const API_BASE_URL = (
     import.meta.env.VITE_API_BASE_URL ||
-    "http://localhost:5001/api"
+    (import.meta.env.PROD
+        ? "/api"
+        : "http://localhost:5001/api")
 ).replace(/\/+$/, "");
 
 export class ApiError extends Error {
@@ -133,21 +135,28 @@ export const api = {
 export function getApiAssetUrl(resourcePath) {
     if (!resourcePath) return "";
 
-    const base = new URL(API_BASE_URL);
+    const isRelative = API_BASE_URL.startsWith("/");
 
-    const url = new URL(
-        resourcePath,
-        base.origin
-    );
+    const origin = isRelative
+        ? "https://placeholder.invalid"
+        : new URL(API_BASE_URL).origin;
 
-    if (
-        url.origin !== base.origin ||
-        !url.pathname.startsWith("/api/")
-    ) {
+    try {
+        const url = new URL(resourcePath, origin);
+
+        if (
+            url.origin !== origin ||
+            !url.pathname.startsWith("/api/")
+        ) {
+            return "";
+        }
+
+        return isRelative
+            ? `${url.pathname}${url.search}`
+            : url.href;
+    } catch {
         return "";
     }
-
-    return url.href;
 }
 
 export function getFormErrors(error) {

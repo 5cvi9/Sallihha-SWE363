@@ -557,3 +557,182 @@ The Git allocation identifies the member responsible for committing and integrat
 ### 9. Evidence integrity and academic responsibility
 
 The shared conversation is the primary record of AI interaction. Original outputs, intermediate revisions and final repository versions serve different evidentiary purposes. The artifact register identifies associated file groups and does not certify that every historical standalone AI output is recoverable. The signed individual declarations and Blackboard evidence archive are separate submission components. The team retains responsibility for explaining, reviewing and validating AI-assisted code. This repository record also discloses AI assistance in preparing the README, testing evidence and this AI usage register itself.
+
+
+---
+
+## Phase 6 - Deployment
+
+**Project:** Sallihha — Electronic Device Repair Marketplace
+**Course:** SWE 363 — Web Engineering
+**Team:** 17
+**Milestone:** Phase 6 — Deployment
+**Evidence reference:** Phase 6 individual AI declarations and AI Evidence ZIP (Blackboard deliverables).
+
+### AI usage log
+
+All entries reference the Phase 6 conversation C01 and the associated intermediate artifact groups.
+
+| ID | Member | Tool (model) | Purpose | Files affected |
+|---|---|---|---|---|
+| C01 | Lama | ChatGPT (GPT-6.2) | **A01** — GridFS storage | `server/utils/gridfsStorage.js` |
+| C01 | Lama | ChatGPT (GPT-6.2) | **A02** — Persistent repair photos | `server/utils/photoStorage.js`; `server/services/requestService.js`; `server/controllers/requestController.js` |
+| C01 | Lama | ChatGPT (GPT-6.2) | **A03** — Production proxy security | `server/app.js` |
+| C01 | Norah | ChatGPT (GPT-6.2) | **A04** — Nitro and same-origin API | `vite.config.js`; `src/lib/api.js` |
+| C01 | Norah | ChatGPT (GPT-6.2) | **A05** — Persistent report evidence | `server/utils/evidenceStorage.js`; `server/services/reportService.js`; `server/controllers/reportController.js` |
+| C01 | Joud | ChatGPT (GPT-6.2) | **A06** — Brevo transactional email | `server/services/emailService.js` |
+| C01 | Joud | ChatGPT (GPT-6.2) | **A07** — Controlled production seeding | `server/scripts/seed.js`; `server/.env.example` |
+| C01 | Joud | ChatGPT (GPT-6.2) | **A08** — Configurable MongoDB test port | `server/tests/models.test.js` |
+| C01 | Lama | ChatGPT (GPT-6.2) | **A09** — Combined production startup | `scripts/start-production.mjs`; `package.json` |
+| C01 | Lama | ChatGPT (GPT-6.2) | **A10** — Render deployment and database initialization | `Render settings`; `Atlas network access`; `deployment commands` |
+| C01 | Lama | ChatGPT (GPT-6.2) | **A11** — Regression and live testing | `Testing commands`; `browser verification` |
+
+### 1. Scope and disclosure approach
+
+On 4 December 2026, ChatGPT (GPT-6.2) assisted with production preparation, implementation drafts, troubleshooting, Git integration, hosting configuration and testing. The team developed the changes collaboratively and allocated the files for individual commits. Commit ownership identifies repository contributions, not the author of every prompt or generated line.
+
+### 2. AI tools and conversations
+
+| Evidence ID | Custodian | Tool / model | Purpose | Evidence location |
+|---|---|---|---|---|
+| C01 | Lama — export custodian | ChatGPT (GPT-6.2) | Deployment planning, code drafts, debugging, testing and documentation | `Phase 6 -SWE363.md` |
+
+### 3. Artifact register — exact affected files
+
+The following folder names match the supplied intermediate artifacts archive.
+
+#### Lama
+
+| ID | Topic | Source files / paths | Evidence folder | Commit |
+|---|---|---|---|---|
+| A01 | GridFS storage | server/utils/gridfsStorage.js | `01_Lama_GridFS_d390001/` | `d390001` |
+| A02 | Persistent repair photos | server/utils/photoStorage.js; server/services/requestService.js; server/controllers/requestController.js | `02_Lama_Photos_3693529/` | `3693529` |
+| A03 | Production proxy security | server/app.js | `03_Lama_Proxy_13a72db/` | `13a72db` |
+| A09 | Combined production startup | scripts/start-production.mjs; package.json | `09_Lama_Startup_5d9df05/` | `5d9df05` |
+| A10 | Render deployment and database initialization | Render settings; Atlas network access; deployment commands | `10_Deployment/` | `—` |
+| A11 | Regression and live testing | Testing commands; browser verification | `11_Testing/` | `—` |
+
+#### Norah
+
+| ID | Topic | Source files / paths | Evidence folder | Commit |
+|---|---|---|---|---|
+| A04 | Nitro and same-origin API | vite.config.js; src/lib/api.js | `04_Norah_Nitro_b981518/` | `b981518` |
+| A05 | Persistent report evidence | server/utils/evidenceStorage.js; server/services/reportService.js; server/controllers/reportController.js | `05_Norah_Evidence_c5970bf/` | `c5970bf` |
+
+#### Joud
+
+| ID | Topic | Source files / paths | Evidence folder | Commit |
+|---|---|---|---|---|
+| A06 | Brevo transactional email | server/services/emailService.js | `06_Joud_Brevo_65259db/` | `65259db` |
+| A07 | Controlled production seeding | server/scripts/seed.js; server/.env.example | `07_Joud_Seed_e17d11d/` | `e17d11d` |
+| A08 | Configurable MongoDB test port | server/tests/models.test.js | `08_Joud_Test_92b5689/` | `92b5689` |
+
+### 4. Per-artifact explanation of AI involvement
+
+#### A01 — GridFS storage (Lama)
+
+AI drafted reusable GridFS storage operations to replace dependence on the hosting filesystem.
+
+#### A02 — Persistent repair photos (Lama)
+
+AI assisted with photo storage, retrieval and cleanup integration while retaining existing upload validation.
+
+#### A03 — Production proxy security (Lama)
+
+AI proposed environment-controlled Express proxy trust configuration.
+
+#### A04 — Nitro and same-origin API (Norah)
+
+AI configured Nitro production output and same-origin API routing, including relative asset URLs compatible with SSR.
+
+#### A05 — Persistent report evidence (Norah)
+
+AI assisted with storing and retrieving report attachments through GridFS.
+
+#### A06 — Brevo transactional email (Joud)
+
+AI drafted Brevo API delivery and email-mode integration for activation messages.
+
+#### A07 — Controlled production seeding (Joud)
+
+AI proposed an explicit production seeding guard and environment template without embedding credentials.
+
+#### A08 — Configurable MongoDB test port (Joud)
+
+AI assisted with making the test database port configurable; local tests ran on port 27018.
+
+#### A09 — Combined production startup (Lama)
+
+AI generated a startup script that launches Express, waits for its health endpoint and starts Nitro on the public port.
+
+#### A10 — Render deployment and database initialization (Lama)
+
+AI guided the selection of a combined Render service, Atlas access-list configuration, public URL settings and temporary database initialization and seeding.
+
+#### A11 — Regression and live testing (Lama)
+
+AI supplied regression commands, live testing scenarios and synthetic report attachment examples. Lama reported successful completion of the live checks.
+
+### 5. Human review, corrections and Git integration
+
+| Observed issue | Review and correction |
+|---|---|
+| Local API proxy returned 502 | Started the missing backend and verified HTTP 200 through the proxy. |
+| Local MongoDB unavailable | Freed disk space and restarted the existing database on port 27018. |
+| Atlas connection failed from Render | Added Render outbound network ranges to Atlas and redeployed successfully. |
+| Potential Vercel upload limits | Selected a combined Render deployment rather than separate frontend hosting. |
+| Production initialization | Temporarily used initialization and seed commands before normal startup; restored the normal start command. |
+| Local changes overlapped team merges | Stashed local changes, fast-forwarded the branch and compared the merged tree with the backup; no differences were reported. |
+
+### 6. Verification results and limits
+
+| Verification | Observed result |
+|---|---|
+| Frontend authentication tests | 9/9 |
+| Frontend business-logic tests | 18/18 |
+| Frontend routing tests | 1/1 |
+| Backend authorization tests | 9/9 |
+| Backend model tests | 14/14 |
+| Total automated tests | **51/51 passed** |
+| Client, SSR and Nitro production builds | Passed |
+| Combined local startup and API health check | Passed |
+| Render deployment and Atlas connection | Successful |
+| Production database seeding | Successful |
+| Desktop and mobile access | Reported successful |
+| Three demo account logins | Reported successful |
+| Repair workflow, photos, offers and reviews | Reported successful |
+| Reports and evidence retrieval, registration, activation and role restrictions | Reported successful |
+
+The test run emitted a non-blocking Vite shutdown warning. Manual results are team-reported checks, not exhaustive security, load or accessibility testing. The generated report image was synthetic test data.
+
+**Live application:** https://sallihha-swe363.onrender.com
+
+### 7. Evidence organization and submission mapping
+
+| Item | Destination |
+|---|---|
+| Signed individual declarations | Blackboard — `Team 17 SWE 363-F11 - Phase 6 - AI Declaration.pdf` |
+| Full conversations and intermediate artifacts | Blackboard — `Team 17 SWE 363-F11 - Phase 6 - AI Evidence.zip` |
+| This appended record | GitHub — `AI_USAGE.md` |
+
+The supplied intermediate archive contains 22 files across 11 folders. Files marked `fragment` are partial extracts, not complete repository snapshots. The conversation export and original image outputs should accompany the artifact archive. Production credentials and API keys must not be included.
+
+### 8. Git contribution traceability and usage log
+
+| Artifact | Member | Commit | Branch / integration |
+|---|---|---|---|
+| A01 | Lama | [`d390001`](https://github.com/5cvi9/Sallihha-SWE363/commit/d390001) | `phase6/deployment` |
+| A02 | Lama | [`3693529`](https://github.com/5cvi9/Sallihha-SWE363/commit/3693529) | `phase6/deployment` |
+| A03 | Lama | [`13a72db`](https://github.com/5cvi9/Sallihha-SWE363/commit/13a72db) | `phase6/deployment` |
+| A04 | Norah | [`b981518`](https://github.com/5cvi9/Sallihha-SWE363/commit/b981518) | `phase6/norah` — PR #70 |
+| A05 | Norah | [`c5970bf`](https://github.com/5cvi9/Sallihha-SWE363/commit/c5970bf) | `phase6/norah` — PR #70 |
+| A06 | Joud | [`65259db`](https://github.com/5cvi9/Sallihha-SWE363/commit/65259db) | `phase6/joud` — PR #71 |
+| A07 | Joud | [`e17d11d`](https://github.com/5cvi9/Sallihha-SWE363/commit/e17d11d) | `phase6/joud` — PR #71 |
+| A08 | Joud | [`92b5689`](https://github.com/5cvi9/Sallihha-SWE363/commit/92b5689) | `phase6/joud` — PR #71 |
+| A09 | Lama | [`5d9df05`](https://github.com/5cvi9/Sallihha-SWE363/commit/5d9df05) | `phase6/deployment` |
+
+All nine recorded non-merge commits carry the suffix `(AI-assisted by ChatGPT GPT-6.2)`. PR #70 merged as `2ee9305`, and PR #71 merged as `b829139`. The combined startup commit `5d9df05` was pushed to `phase6/deployment`. The final merge to `main` and deployment branch switch are not established by the supplied record.
+
+### 9. Evidence integrity and academic responsibility
+
+AI assistance included preparation of this usage register. The team remains responsible for reviewing and explaining the implementation and for providing complete conversations, actual intermediate outputs and accurate signed individual declarations.
