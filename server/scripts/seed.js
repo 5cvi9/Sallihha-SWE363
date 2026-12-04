@@ -50,12 +50,18 @@ async function seedDatabase() {
 
         await connectDB();
 
-        if (
-            mongoose.connection.host !== "127.0.0.1" ||
-            mongoose.connection.name !== "sallihha"
-        ) {
+        const isLocalDatabase =
+            mongoose.connection.host === "127.0.0.1" &&
+            mongoose.connection.name === "sallihha";
+
+        const isAllowedProduction =
+            process.env.NODE_ENV === "production" &&
+            process.env.ALLOW_PRODUCTION_SEED === "true" &&
+            mongoose.connection.name === "sallihha_production";
+
+        if (!isLocalDatabase && !isAllowedProduction) {
             throw new Error(
-                "Seeding is restricted to the local development database."
+                "Seeding is not allowed for this database."
             );
         }
 
