@@ -9,8 +9,8 @@ import AppError from "../utils/AppError.js";
 import {
     saveEvidence,
     deleteEvidence,
-    resolveEvidencePath,
-  } from "../utils/evidenceStorage.js";
+    getStoredEvidence,
+} from "../utils/evidenceStorage.js";
 
 
 export function sanitizeReport(report) {
@@ -191,5 +191,15 @@ export async function getReportEvidence(
         );
     }
 
-    return resolveEvidencePath(filename);
+    const evidence = await getStoredEvidence(filename);
+
+    if (!evidence) {
+        throw new AppError(
+            "Evidence not found.",
+            404,
+            "EVIDENCE_NOT_FOUND"
+        );
+    }
+
+    return evidence;
 }
