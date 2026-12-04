@@ -28,7 +28,7 @@ const requestId = new mongoose.Types.ObjectId();
 
 before(async () => {
     await mongoose.connect(
-        "mongodb://127.0.0.1:27017/sallihha_test"
+        `mongodb://127.0.0.1:${process.env.TEST_DB_PORT || "27017"}/sallihha_test`
     );
 
     await Promise.all(
